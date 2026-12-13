@@ -3,7 +3,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const A = window.EV7;
-  const D = { speed: 1, paused: false, stop: false, step: 0 };
+  const D = { speed: 1, paused: false, stop: false, step: 0, t: 0, ff: 0, gen: 0 };
 
   /* ---------- Oberfläche ---------- */
   const css = document.createElement('style');
@@ -35,7 +35,7 @@
   bar.id = 'dmBar';
   bar.innerHTML = `<div class="t"><span>Demo · So entsteht ein Song</span><i id="dmStep"></i></div><div id="dmProg"><i></i></div>
    <div id="dmCap">Gleich geht's los …</div>
-   <div id="dmCtl"><button id="dmPause">Pause</button><label class="sp">Tempo <select id="dmSp"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+   <div id="dmCtl"><button data-rw="25">«25 s</button><button data-rw="10">«10 s</button><button data-rw="5">«5 s</button><button id="dmPause">Pause</button><label class="sp">Tempo <select id="dmSp"><option value=".5">0,5×</option><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
     <button id="dmRe">Neu</button><button id="dmEnd">Ende</button></div>`;
   const cur = document.createElement('div');
   cur.id = 'dmCur';
@@ -51,8 +51,13 @@
 
   /* ---------- Zeitsteuerung ---------- */
   const tick = ms => new Promise(r => setTimeout(r, ms));
-  async function sleep(ms) { let left = ms; while (left > 0) { if (D.stop) throw 'stop'; await tick(50); if (!D.paused) left -= 50 * D.speed; } }
-  async function gate() { while (D.paused) { if (D.stop) throw 'stop'; await tick(100); } if (D.stop) throw 'stop'; }
+  let G = 0;
+  const chk = g => { if (D.stop || g !== D.gen) throw 'stop'; };
+  async function sleep(ms) { const g = D.gen; let left = ms;
+    if (D.ff) { const take = Math.min(left, D.ff - D.t); if (take > 0) { D.t += take; left -= take; await tick(0); chk(g); } if (D.t >= D.ff) endFF(); }
+    while (left > 0) { chk(g); await tick(50); chk(g); if (!D.paused) { const d = Math.min(left, 50 * D.speed); left -= d; D.t += d; } } }
+  async function gate() { const g = D.gen; if (D.ff) { chk(g); return; } while (D.paused) { chk(g); await tick(100); } chk(g); }
+  function endFF() { D.ff = 0; A.silent(false); cur.style.transitionDuration = '0ms'; }
 
   /* ---------- Aktionen ---------- */
   const q = s => typeof s === 'string' ? $(s) : s;
@@ -60,8 +65,8 @@
   function hi(el) { if (lastHi) lastHi.classList.remove('dmHi'); lastHi = el; if (el) el.classList.add('dmHi'); }
   async function moveTo(sel, dx = .5, dy = .5) {
     const el = q(sel); if (!el) return null; await gate();
-    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' }); await sleep(450);
-    const r = el.getBoundingClientRect(), d = 650 / D.speed;
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: D.ff ? 'auto' : 'smooth' }); await sleep(450);
+    const r = el.getBoundingClientRect(), d = D.ff ? 0 : 650 / D.speed;
     cur.style.transitionDuration = d + 'ms'; cur.style.left = (r.left + r.width * dx) + 'px'; cur.style.top = (r.top + r.height * dy) + 'px';
     await sleep(700); hi(el); return el;
   }
@@ -123,7 +128,7 @@
   /* ---------- Ablauf ---------- */
   let demoSongIds = [];
   async function run() {
-    const before = new Set([...A.MEM.songs.keys()]);
+    const g = D.gen;
     try {
       for (D.step = 0; D.step < STEPS.length; D.step++) {
         $('#dmStep').textContent = `Schritt ${D.step + 1}/${STEPS.length}`;
@@ -132,10 +137,17 @@
         await sleep(500);
       }
       $('#dmProg i').style.width = '100%';
-      $('#dmCtl').innerHTML = '<button class="big" id="dmOwn">Selbst loslegen</button><button id="dmRe2">Demo nochmal</button>';
-      $('#dmOwn').onclick = finish; $('#dmRe2').onclick = () => location.reload();
+      if (!$('#dmOwn')) { $('#dmCtl').insertAdjacentHTML('afterbegin', '<button class="big" id="dmOwn">Selbst loslegen</button><button id="dmRe2">Demo nochmal</button>');
+      $('#dmOwn').onclick = finish; $('#dmRe2').onclick = () => location.reload(); }
     } catch (e) { if (e !== 'stop') console.error(e); }
-    demoSongIds = [...A.MEM.songs.keys()].filter(k => !before.has(k));
+  }
+  async function rewind(sec) {
+    const target = Math.max(0, D.t - sec * 1000 * D.speed - 300);
+    D.gen++; await tick(120);
+    A.resetDemo(); A.silent(true); hi(null);
+    D.t = 0; D.ff = target; if (!target) endFF();
+    const p = D.paused; D.paused = false; run().then(() => {}); D.paused = p;
+    if (p) { $('#dmPause').textContent = 'Weiter'; }
   }
   async function finish() {
     D.stop = true;
@@ -152,6 +164,7 @@
   };
   $('#dmNo').onclick = () => { location.href = location.pathname; };
   $('#dmPause').onclick = () => { D.paused = !D.paused; $('#dmPause').textContent = D.paused ? 'Weiter' : 'Pause'; $('#dmPause').classList.toggle('on', D.paused); };
+  $('#dmCtl').addEventListener('click', e => { const b = e.target.closest('[data-rw]'); if (b) rewind(+b.dataset.rw); });
   $('#dmSp').onchange = e => { D.speed = +e.target.value; };
   $('#dmRe').onclick = () => location.reload();
   $('#dmEnd').onclick = finish;

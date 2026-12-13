@@ -406,7 +406,34 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
 #shrTxt{min-height:70px;resize:vertical}
 #shrStat{padding:6px 8px;margin-bottom:10px;font-size:17px}
 #shr button:disabled{opacity:.45}
+#ed{position:fixed;inset:0;z-index:66;background:rgba(20,20,20,.7);display:grid;place-items:end center;padding:10px}
+#ed[hidden]{display:none}
+#ed .box{background:#fff;border:4px solid var(--ink);padding:14px 16px calc(16px + env(safe-area-inset-bottom));width:min(640px,100%);max-height:94vh;overflow:auto;box-shadow:8px 8px 0 var(--teal)}
+#ed .plate{display:flex;justify-content:space-between;gap:10px;font:400 15px Anton,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:4px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+#ed .plate span:last-child{color:var(--red);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#edWave{display:block;width:100%;height:110px;border:4px solid var(--ink);touch-action:none;cursor:ew-resize;margin-bottom:8px}
+#edInfo{padding:6px 8px;margin-bottom:10px;font-size:17px}
+#ed .er{display:grid;grid-template-columns:7.5em 1fr 3.6em;align-items:center;gap:8px;margin:6px 0;font:600 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#ed .er input{width:100%}
+#ed h4{font:400 16px Anton,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 6px}
+#edAt button.on{background:var(--red);color:#fff}
+#edAtBox.off{opacity:.5}
+#ed select{border:3px solid var(--ink);border-radius:0;padding:6px;font:16px Barlow,sans-serif;background:#fff}
+#ed button:disabled{opacity:.45}
 </style>
+<div id="ed" hidden><div class="box" role="dialog" aria-label="Bearbeiten">
+ <div class="plate"><span>Bearbeiten</span><span id="edName"></span></div>
+ <canvas id="edWave"></canvas>
+ <div class="vfd" id="edInfo"></div>
+ <p class="hint" style="margin-top:0">Gelbe Griffe ziehen = Anfang und Ende abschneiden. Rote Linie = Lautstärke-Verlauf.</p>
+ <div class="er">Einblenden<input type="range" id="edFi" min="0" max="5" step="0.1" value="0"><span id="edFiV">0 s</span></div>
+ <div class="er">Ausblenden<input type="range" id="edFo" min="0" max="8" step="0.1" value="0"><span id="edFoV">0 s</span></div>
+ <div id="edAtBox"><h4>Autotune</h4>
+  <div class="row" id="edAt"><button data-at="0" class="on">Aus</button><button data-at="1">Sanft</button><button data-at="2">Roboter</button></div>
+  <div class="row" style="margin-top:8px"><select id="edKey" aria-label="Tonart"></select><select id="edMode" aria-label="Tonleiter"><option value="maj">Dur</option><option value="min">Moll</option><option value="chr">Alle Töne</option></select></div>
+  <p class="hint" id="edAtHint"></p></div>
+ <div class="row" style="margin-top:12px"><button id="edPlay" class="big">Anhören</button><button id="edNew" style="background:var(--red);color:#fff">Als neue Datei speichern</button><button id="edRep">Original ersetzen</button><button id="edClose" style="margin-left:auto">Schließen</button></div>
+</div></div>
 <div id="shr" hidden><div class="box" role="dialog" aria-label="Song teilen">
  <div class="plate"><span>Song teilen</span><span>MP3</span></div>
  <canvas id="shrCov" width="600" height="600"></canvas>
@@ -726,12 +753,77 @@ async function archAct(act,id,btn){initAudio();const st=S.arch,it=MEM[st].get(id
   try{const f=new File([blob],fn,{type:'audio/wav'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],title:it.name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
  if(act==='share'){stopPrev();openShare(id);return}
+ if(act==='edit'){stopPrev();openEd(st,id);return}
  if(act==='ren'){const n=await ask('Neuer Name:',it.name);if(n){it.name=n;await dbPut(st,it);renderArch()}}
  if(act==='del'){if(await ask(`„${it.name}“ wirklich löschen?`,null)){stopPrev();await dbDel(st,id);renderArch()}}}
+
+/* ---------- Editor: Schneiden, Blenden, Autotune ---------- */
+const ED={pk:null};
+const f1=v=>(+v).toFixed(1).replace('.',',');
+async function openEd(st,id){initAudio();const it=MEM[st].get(id);if(!it)return;let b;try{b=await itemBuf(it,st)}catch(e){toast('Datei lässt sich nicht öffnen');return}
+ const ch=[];for(let i=0;i<b.numberOfChannels;i++)ch.push(b.getChannelData(i).slice());
+ const k=STY[S.style].prog[0];
+ Object.assign(ED,{st,id,it,ch,sr:b.sampleRate,dur:b.duration,a:0,e:b.duration,fi:0,fo:0,at:0,key:k.r%12,mode:/^[A-G][b#]?m(?!aj)/.test(k.n)?'min':'maj',src:null,pos:null,rk:null,rc:null});
+ const P=new Float32Array(1200),n=ch[0].length,st2=n/P.length;for(let i=0;i<P.length;i++){let m=0;const a=Math.floor(i*st2),e=Math.min(n,Math.floor((i+1)*st2));for(let j=a;j<e;j+=4)for(const c of ch)m=Math.max(m,Math.abs(c[j]));P[i]=m}ED.pk=P;
+ if(!$('#edKey').options.length)$('#edKey').innerHTML=NN.map((v,i)=>`<option value="${i}">${v}</option>`).join('');$('#edName').textContent=it.name;$('#edFi').value=0;$('#edFo').value=0;$('#edKey').value=ED.key;$('#edMode').value=ED.mode;
+ const song=st==='songs';$('#edAtBox').classList.toggle('off',song);$$('#edAt button,#edKey,#edMode').forEach(x=>x.disabled=song);$$('#edAt button').forEach(x=>x.classList.toggle('on',x.dataset.at==='0'));
+ $('#edAtHint').textContent=song?'Autotune geht nur bei Loops mit einer Stimme. Im fertigen Song klingen viele Töne gleichzeitig – da lässt sich keine einzelne Tonhöhe erkennen.':'Für Gesang oder ein einzelnes Instrument. Die Tonart des aktuellen Stils ist vorgewählt.';
+ $('#ed').hidden=false;requestAnimationFrame(()=>{edVals();edDraw()})}
+function edVals(){const len=ED.e-ED.a;if(ED.fi+ED.fo>len){const k=len/(ED.fi+ED.fo);ED.fi*=k;ED.fo*=k}
+ $('#edFi').value=ED.fi;$('#edFo').value=ED.fo;$('#edFiV').textContent=f1(ED.fi)+' s';$('#edFoV').textContent=f1(ED.fo)+' s';
+ $('#edInfo').textContent=`${f1(ED.a)} – ${f1(ED.e)} s · Länge ${f1(len)} s`}
+function edDraw(){const cv=$('#edWave');if(!ED.pk||$('#ed').hidden)return;const w=cv.clientWidth||300,h=cv.clientHeight||110,dpr=devicePixelRatio||1;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+ x.fillStyle='#141414';x.fillRect(0,0,w,h);const P=ED.pk,n=P.length;x.fillStyle='#9cf1c0';
+ for(let i=0;i<w;i++){const a=Math.floor(i/w*n),b=Math.max(a+1,Math.floor((i+1)/w*n));let m=0;for(let k=a;k<b;k++)m=Math.max(m,P[k]);m=Math.min(1,m);x.fillRect(i,h/2-m*h*.45,1,Math.max(1,m*h*.9))}
+ const X=t=>t/ED.dur*w,xa=X(ED.a),xe=X(ED.e);x.fillStyle='rgba(20,20,20,.75)';x.fillRect(0,0,xa,h);x.fillRect(xe,0,w-xe,h);
+ x.strokeStyle='#d7262a';x.lineWidth=3;x.beginPath();x.moveTo(xa,h-2);x.lineTo(X(ED.a+ED.fi),3);x.lineTo(X(ED.e-ED.fo),3);x.lineTo(xe,h-2);x.stroke();
+ x.fillStyle='#f2c230';[xa,xe].forEach(v=>{x.fillRect(v-2,0,4,h);x.fillRect(v-8,h/2-16,16,32)});
+ if(ED.pos!=null){x.fillStyle='#fff';x.fillRect(X(ED.pos)-1,0,2,h)}}
+function edStop(){if(ED.src){const s=ED.src;ED.src=null;try{s.stop()}catch(e){}}ED.pos=null;$('#edPlay').textContent='Anhören';edDraw()}
+function edRender(){const k=JSON.stringify([ED.a,ED.e,ED.fi,ED.fo,ED.at,ED.key,ED.mode]);if(ED.rk===k)return ED.rc;
+ const sr=ED.sr,a=Math.round(ED.a*sr),e=Math.round(ED.e*sr);let ch=ED.ch.map(c=>c.slice(a,e));
+ if(ED.at&&ED.st==='samples')ch=autotune(ch,sr,ED.key,ED.mode,ED.at);
+ const n=ch[0].length,fi=Math.round(ED.fi*sr),fo=Math.round(ED.fo*sr);
+ ch.forEach(c=>{for(let i=0;i<fi&&i<n;i++){const g=Math.sin(i/fi*Math.PI/2);c[i]*=g*g}for(let i=0;i<fo&&i<n;i++){const g=Math.sin(i/fo*Math.PI/2);c[n-1-i]*=g*g}});
+ ED.rk=k;ED.rc=ch;return ch}
+function autotune(ch,sr,key,mode,lvl){
+ const n=ch[0].length,q=Math.max(1,Math.round(sr/11025)),ds=sr/q,m=Math.floor(n/q),x=new Float32Array(m);
+ for(let i=0;i<m;i++){let s=0;for(let k=0;k<q;k++)for(const c of ch)s+=c[i*q+k]||0;x[i]=s/(q*ch.length)}
+ const W=Math.round(ds*.04),H=Math.round(ds*.005),lmin=Math.floor(ds/1000),lmax=Math.ceil(ds/70),F=Math.floor((m-W-lmax-2)/H)+1;if(F<3)return ch;
+ const f0=new Float32Array(F),d=new Float32Array(lmax+2);
+ for(let f=0;f<F;f++){const o=f*H;let en=0;for(let i=0;i<W;i++)en+=x[o+i]*x[o+i];if(en/W<2e-5)continue;
+  let run=0,best=-1;d[0]=1;for(let l=1;l<=lmax+1;l++){let s=0;for(let i=0;i<W;i++){const v=x[o+i]-x[o+i+l];s+=v*v}run+=s;d[l]=run?s*l/run:1}
+  for(let l=Math.max(2,lmin);l<=lmax;l++)if(d[l]<.15){while(l<lmax&&d[l+1]<d[l])l++;best=l;break}
+  if(best<0)continue;const a=d[best-1],b=d[best],c=d[best+1],den=a-2*b+c;f0[f]=ds/(den?best+.5*(a-c)/den:best)}
+ const md=new Float32Array(F);for(let f=0;f<F;f++){if(!f0[f])continue;const v=[];for(let j=f-2;j<=f+2;j++)if(j>=0&&j<F&&f0[j])v.push(f0[j]);v.sort((p,r)=>p-r);md[f]=v[v.length>>1]}
+ const sc=mode==='min'?[0,2,3,5,7,8,10]:mode==='chr'?[0,1,2,3,4,5,6,7,8,9,10,11]:[0,2,4,5,7,9,11],inS=c=>sc.includes(((c-key)%12+12)%12);
+ const tau=lvl===2?.003:.05,amt=lvl===2?1:.8,al=1-Math.exp(-(H/ds)/tau),sh=new Float32Array(F);let s=0,tg=null;
+ for(let f=0;f<F;f++){if(!md[f]){s*=1-al;sh[f]=s;tg=null;continue}const mi=69+12*Math.log2(md[f]/440);
+  if(tg==null||Math.abs(mi-tg)>.65){let bd=99;for(let c=Math.floor(mi)-2;c<=Math.ceil(mi)+2;c++)if(inS(c)&&Math.abs(c-mi)<bd){bd=Math.abs(c-mi);tg=c}}
+  s+=((tg-mi)*amt-s)*al;sh[f]=s}
+ const fr=t=>Math.max(0,Math.min(F-1,Math.round((t/q-W/2)/H))),per=t=>{const v=md[fr(t)];return v?Math.max(16,Math.round(sr/v)):Math.round(sr*.005)};
+ const mk=[];for(let t=0;t<n;t+=per(t))mk.push(t);
+ const out=ch.map(()=>new Float32Array(n)),ws=new Float32Array(n);let ts=0,k=0;
+ while(ts<n){while(k+1<mk.length&&Math.abs(mk[k+1]-ts)<=Math.abs(mk[k]-ts))k++;
+  const ta=mk[k],T=per(ta),r=Math.pow(2,sh[fr(ta)]/12);
+  for(let i=-T;i<T;i++){const si=ts+i,ai=ta+i;if(si<0||si>=n||ai<0||ai>=n)continue;const w=.5-.5*Math.cos(Math.PI*(i+T)/T);ws[si]+=w;for(let c=0;c<ch.length;c++)out[c][si]+=ch[c][ai]*w}
+  ts+=Math.max(8,Math.round(T/r))}
+ for(let i=0;i<n;i++){const w=ws[i];if(w>1)for(const o of out)o[i]/=w}
+ return out}
+async function edPlay(){if(ED.src){edStop();return}$('#edInfo').textContent='Rechne …';await new Promise(r=>setTimeout(r,30));
+ const ch=edRender();edVals();const b=ac.createBuffer(ch.length,ch[0].length,ED.sr);ch.forEach((c,i)=>b.getChannelData(i).set(c));
+ const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();ED.src=s;ED.t0=ac.currentTime;$('#edPlay').textContent='Stopp';
+ s.onended=()=>{if(ED.src===s)edStop()};const loop=()=>{if(ED.src!==s)return;ED.pos=ED.a+(ac.currentTime-ED.t0);edDraw();requestAnimationFrame(loop)};loop()}
+async function edSave(rep){const it=ED.it;if(rep&&!await ask(`„${it.name}“ wirklich überschreiben? Das Original ist dann weg.`,null))return;
+ edStop();$('#edInfo').textContent='Rechne …';await new Promise(r=>setTimeout(r,30));const ch=edRender(),sr=ED.sr,dur=ch[0].length/sr;
+ const o=rep?it:{id:uid(),name:(it.name+' (bearbeitet)').slice(0,40),bpm:it.bpm};o.date=Date.now();o.dur=dur;
+ if(ED.st==='samples'){o.ch=ch.map(c=>c.slice());o.sr=sr;o.bars=Math.max(1,Math.round(dur/(240/(it.bpm||S.bpm))))}
+ else{o.blob=wav(ch.length===1?[ch[0],ch[0]]:ch,sr);if(it.txt)o.txt=it.txt}
+ await dbPut(ED.st,o);$('#ed').hidden=true;toast(rep?'Gespeichert':'Als neue Datei gespeichert');renderArch()}
 async function renderArch(){$$('#archTabs button').forEach(b=>b.classList.toggle('on',b.dataset.a===S.arch));const st=S.arch,list=(await dbAll(st)).sort((a,b)=>b.date-a.date),box=$('#archive');
  if(!list.length){box.innerHTML=`<p class="hint">Noch leer. ${st==='songs'?'Unter „Aufnahme“ auf „Song aufnehmen“ tippen – dann wird alles mitgeschnitten, was du hörst.':'Nimm einen Loop auf oder lade eine Datei – er landet automatisch hier.'}</p>`;return}
  box.innerHTML=list.map(it=>`<div class="item" data-id="${esc(it.id)}"><div class="tap" data-act="play"><b>${esc(it.name)}</b><span>${dstr(it.date)} · ${(+it.dur).toFixed(1)} s${it.bpm?' · '+esc(it.bpm)+' BPM':''}${it.bars?' · '+esc(it.bars)+' Takt'+(it.bars>1?'e':''):''}</span>${st==='samples'?'<canvas class="aw"></canvas>':''}</div>
- <div class="row"><button data-act="play">Hören</button>${st==='samples'?'<button data-act="load">In Loop</button>':'<button data-act="share" style="background:var(--red);color:#fff">Teilen</button>'}<button data-act="dl">Speichern</button><button data-act="ren">Umbenennen</button><button data-act="del">Löschen</button></div></div>`).join('');if(st==='samples')list.forEach(it=>archWave(it.id,-1))}
+ <div class="row"><button data-act="play">Hören</button>${st==='samples'?'<button data-act="load">In Loop</button>':'<button data-act="share" style="background:var(--red);color:#fff">Teilen</button>'}<button data-act="edit">Bearbeiten</button><button data-act="dl">Speichern</button><button data-act="ren">Umbenennen</button><button data-act="del">Löschen</button></div></div>`).join('');if(st==='samples')list.forEach(it=>archWave(it.id,-1))}
 
 /* ---------- UI ---------- */
 const narrow=()=>innerWidth<700;let cols=[],cur='beat',lastNow=-1;
@@ -891,6 +983,15 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
  setSlot(i,{buf,bars,bpm:Math.round(bars*240/buf.duration*10)/10,off:0,name:f.name.replace(/\.[^.]+$/,'')});toast(`„${f.name}“ als ${bars}-Takt-Loop geladen`)}catch(er){toast('Diese Datei kann ich nicht lesen')}};
 $('#songBtn').onclick=toggleSong;
 $('#latR').oninput=e=>{S.lat=+e.target.value;$('#latV').textContent=S.lat+' ms';save()};
+{const cv=$('#edWave');let dr=null;const tAt=e=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(ED.dur,(e.clientX-r.left)/r.width*ED.dur))};
+ const mv=t=>{if(dr==='a')ED.a=Math.min(t,ED.e-.2);else ED.e=Math.max(t,ED.a+.2);edStop();edVals();edDraw()};
+ cv.onpointerdown=e=>{const t=tAt(e);dr=Math.abs(t-ED.a)<=Math.abs(t-ED.e)?'a':'e';try{cv.setPointerCapture(e.pointerId)}catch(_){}mv(t)};
+ cv.onpointermove=e=>{if(dr)mv(tAt(e))};cv.onpointerup=cv.onpointercancel=()=>dr=null}
+$('#edFi').oninput=e=>{ED.fi=+e.target.value;edVals();edDraw()};$('#edFo').oninput=e=>{ED.fo=+e.target.value;edVals();edDraw()};
+$('#edAt').onclick=e=>{const b=e.target.closest('[data-at]');if(!b||b.disabled)return;ED.at=+b.dataset.at;$$('#edAt button').forEach(x=>x.classList.toggle('on',x===b));edStop()};
+$('#edKey').onchange=e=>{ED.key=+e.target.value;edStop()};$('#edMode').onchange=e=>{ED.mode=e.target.value;edStop()};
+$('#edPlay').onclick=edPlay;$('#edNew').onclick=()=>edSave(false);$('#edRep').onclick=()=>edSave(true);$('#edClose').onclick=()=>{edStop();$('#ed').hidden=true};
+addEventListener('resize',()=>edDraw());
 $('#archTabs').onclick=e=>{const b=e.target.closest('[data-a]');if(b){stopPrev();S.arch=b.dataset.a;save();renderArch()}};
 $('#archive').onclick=e=>{const b=e.target.closest('[data-act]');if(b)archAct(b.dataset.act,b.closest('.item').dataset.id,b.tagName==='BUTTON'?b:null)};
 function go(guide){initAudio();$('#splash').classList.add('hide');setTimeout(()=>$('#splash').hidden=true,500);if(guide)$('#gm').hidden=false}
@@ -1048,7 +1149,11 @@ $('#mpads').addEventListener('contextmenu',e=>e.preventDefault());
 $$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',+x.dataset.bars===S.bars));
 $('#latR').value=S.lat??60;$('#latV').textContent=(S.lat??'auto')+(S.lat!=null?' ms':'');
 renderStyles();renderGrid();renderFx();renderSlots();updPlay();requestAnimationFrame(frame);renderDock();renderPat();renderPads();
-window.EV7={S:()=>S,bpmSet,tab,isPlaying:()=>playing,songOn:()=>song.on,dbDel,MEM,renderDock,stop};
+window.EV7={S:()=>S,bpmSet,tab,isPlaying:()=>playing,songOn:()=>song.on,dbDel,MEM,renderDock,stop,
+ silent:on=>{if(ac&&M.out)M.out.gain.setTargetAtTime(on?0:S.master,ac.currentTime,.01)},
+ resetDemo:()=>{stop();['#snd','#set','#favs','#shr','#dlg','#gm'].forEach(x=>{const e=$(x);if(e)e.hidden=true});
+  Object.assign(S,{kn:{},tname:{},dkit:{},kinst:{},sel:{},hideSrc:[],mute:{},solo:{},master:.85,fx:{echo:0,hall:0,lofi:0,snap:1},pad:{x:1,y:.3},padInst:'keys'});
+  loadStyle('pop');renderStyles();renderGrid();renderFx();renderStrips();renderPat();renderPads();if(ac){applyMix();applyFx();TR.forEach(t=>applyColor(t.id))}tab('beat');window.scrollTo(0,0)}};
 if(DEMO){const sc=document.createElement('script');sc.src='demo.js';document.body.appendChild(sc)}if(wide())tab('beat');dbAll('trk').then(async()=>{let n=0;S.sel=S.sel||{};for(const [k,it] of [...MEM.trk]){if(it.name)continue;n++;const parts=k.split('|'),key=parts.length>1?k:S.style+'|'+k,tr=TR.find(t=>t.id===key.split('|')[1]),st=STY[key.split('|')[0]];
  const nid='s'+uid(),ni={id:nid,name:`${tr?tr.name:'Klang'}${st?' '+st.name:''}`,sr:it.sr,d:it.d,date:Date.now()+n};await dbPut('trk',ni);await dbDel('trk',k);if(!(S.ownOff||{})[key])S.sel[key]=nid}delete S.ownOff;save();renderGrid()});
 }

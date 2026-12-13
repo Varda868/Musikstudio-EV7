@@ -4,6 +4,8 @@
 
 Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große PC-Erfahrung. Im Look einer DDR-Heimstudio-Anlage.
 
+- **Archiv-Editor:** Loops und Songs zuschneiden, ein-/ausblenden; Autotune (Sanft/Roboter, Tonart wählbar) für Loops mit einer Stimme
+
 ## Funktionen
 
 - 7 Stile: Pop (Einsteiger: gerader Beat, C–G–Am–F, Piano), Jazz, Reggaeton (Dembow), Lofi, Lofi Hip Hop, Liquid DnB, Acid Trance (138 BPM, 303 plus Kosmos-Fläche). Drums, Bass, Acid und Pads entstehen im Browser (Web Audio). Die Keys sind gesampelt (rund 1,2 MB).
