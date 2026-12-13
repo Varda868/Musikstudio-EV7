@@ -481,10 +481,10 @@ const SND={
  bass(t,v,o,st,m,len){const f=mtof(m),T=st.bassT,end=t+len,g=ac.createGain();g.connect(o);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*.9,t+.006);
   if(T==='pluck')g.gain.exponentialRampToValueAtTime(.0001,t+Math.min(len,.55));else{g.gain.setTargetAtTime(v*.6,t+.02,.15);g.gain.setTargetAtTime(.0001,end,.03)}
-  if(T==='sub'){const g0=ac.createGain();g0.gain.value=f<70?.55:.8;g0.connect(g);osc('sine',f,t,end+.3,g0);const g2=ac.createGain();g2.gain.value=f<70?.35:.15;g2.connect(g);osc('triangle',f*2,t,end+.3,g2)}
-  else if(T==='pluck'){const lp=flt('lowpass',1100,.7,g);lp.frequency.setValueAtTime(1200,t);lp.frequency.exponentialRampToValueAtTime(420,t+.25);const g0=ac.createGain();g0.gain.value=.7;g0.connect(g);osc('sine',f,t,end+.3,g0);const g2=ac.createGain();g2.gain.value=.5;g2.connect(lp);osc('triangle',f,t,end+.3,g2)}
-  else{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;lp.frequency.setValueAtTime(1500,t);lp.frequency.exponentialRampToValueAtTime(550,t+.2);lp.connect(g);
-   const g1=ac.createGain();g1.gain.value=.5;g1.connect(lp);osc('sawtooth',f,t,end+.3,g1);const g0=ac.createGain();g0.gain.value=.6;g0.connect(g);osc('sine',f,t,end+.3,g0)}},
+  if(T==='sub'){osc('sine',f,t,end+.3,g);const g2=ac.createGain();g2.gain.value=.05;g2.connect(g);osc('triangle',f*2,t,end+.3,g2)}
+  else if(T==='pluck'){const lp=flt('lowpass',700,.5,g);lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(320,t+.25);osc('sine',f,t,end+.3,g);const g2=ac.createGain();g2.gain.value=.35;g2.connect(lp);osc('triangle',f,t,end+.3,g2)}
+  else{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;lp.frequency.setValueAtTime(800,t);lp.frequency.exponentialRampToValueAtTime(260,t+.2);lp.connect(g);
+   const g1=ac.createGain();g1.gain.value=.45;g1.connect(lp);osc('sawtooth',f,t,end+.3,g1);const g0=ac.createGain();g0.gain.value=.75;g0.connect(g);osc('sine',f,t,end+.3,g0)}},
  keys(t,v,o,st,ch,len,tr){const ns=voice(ch).map(x=>x+(tr||0)),T=st.keysT,vv=v*.3/Math.sqrt(ns.length),end=t+len,bus=ac.createGain();bus.connect(o);
   if(INST[T]&&INST[T].ok&&!S.synthOnly){playInst(T,ns,t,vv*(INST[T].cho?1.9:2.6),len,bus);return}
   if(T==='cosmo'){st={...st,keysT:'pad'};return SND.keys(t,v,o,st,ch,len,tr)}
@@ -523,7 +523,7 @@ function playInst(k,ns,t,g,len,out){const I=INST[k],dur=I.max?Math.min(len,I.max
   if(I.att){e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(g,t+I.att)}else e.gain.setValueAtTime(g,t);
   e.gain.setValueAtTime(g,t+Math.max(dur,I.att||0));e.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,I.att||0)+I.rel);
   (I.cho?[-9,9]:[0]).forEach(dt=>{const s=ac.createBufferSource();s.buffer=I.b[n];s.playbackRate.value=Math.pow(2,(m-n)/12);s.detune.value=dt;s.connect(e);s.start(t);s.stop(t+Math.max(dur,I.att||0)+I.rel+.05)})})}
-function bassNote(st,r,off){let m=r;while(m>52)m-=12;while(m<40)m+=12;return m+(st.bassOct&&m>=36?st.bassOct:0)+off}
+function bassNote(st,r,off){let m=r;while(m>40)m-=12;while(m<28)m+=12;return m+(st.bassOct&&m>=36?st.bassOct:0)+off}
 function trig(id,l,t,bar,val){const st=STY[S.style],ch=st.prog[bar%4],o=CH[id].in,vel=val===2?1:.78,sd=stepDur(),K=kn(id),pm=Math.pow(2,K.p/12),b=tsBuf(id);
  if(b){let semi=0;if(id==='bass')semi=bassNote(st,ch.r,S.notes.bass[l]||0)-bassNote(st,st.prog[0].r,0);else if(id==='keys')semi=ch.r-st.prog[0].r;else if(id==='acid')semi=ch.r+(S.notes.acid[l]||0)-st.prog[0].r;
   playSmp(b,t,vel,o,pm*Math.pow(2,semi/12),K.l);return}
