@@ -285,6 +285,7 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
 <div id="set" hidden><div class="in">
  <div class="top"><h2>Einstellungen</h2><button id="setX" class="big" style="min-height:48px">Fertig</button></div>
  <div class="card"><h3>Verbindungen</h3>
+  <div class="row"><button id="micBtn2" class="big">Mikro einschalten</button><span id="micStat2" class="hint" style="margin:0"></span></div>
   <label>Eingang<select id="inSel"><option>– erst Mikro einschalten –</option></select></label>
   <label>Ausgabe<select id="outSel"><option>Standard (vom Gerät gewählt)</option></select></label>
   <p class="hint" id="outHint" style="margin:4px 0 0"></p>
@@ -637,7 +638,7 @@ async function enableMic(devId){initAudio();
   if(mic.stream)mic.stream.getTracks().forEach(t=>t.stop());if(mic.src)mic.src.disconnect();mic.stream=st;mic.src=ac.createMediaStreamSource(st);
   if(!mic.gain){mic.gain=ac.createGain();mic.an=ac.createAnalyser();mic.an.fftSize=512;mic.mon=ac.createGain();mic.mon.gain.value=0;mic.gain.connect(mic.an);mic.gain.connect(mic.mon);mic.mon.connect(ac.destination);mic.tap=await makeTap(mic.gain)}
   mic.gain.gain.value=+$('#inGain').value;mic.src.connect(mic.gain);await listInputs();
-  $('#micBtn').textContent='Mikro an';$('#micBtn').classList.add('on');$('#micStat').textContent=st.getAudioTracks()[0].label||'';return true}
+  ['#micBtn','#micBtn2'].forEach(x=>{$(x).textContent='Mikro an';$(x).classList.add('on')});$('#micStat').textContent=$('#micStat2').textContent=st.getAudioTracks()[0].label||'';return true}
  catch(e){toast(e&&e.name==='NotAllowedError'?'Mikro nicht erlaubt – in den Browser-Einstellungen freigeben (in einer Vorschau-Ansicht geht es nicht).':'Mikro-Fehler: '+(e&&e.message||e));return false}}
 async function listOutputs(all){const os=all.filter(d=>d.kind==='audiooutput'&&d.deviceId),can=ac&&typeof ac.setSinkId==='function',sel=$('#outSel');
  if(!can||!os.length){sel.disabled=true;$('#outHint').textContent=can?'Erst Mikro einschalten, dann erscheinen die Ausgänge.':'Dieser Browser lässt keine Ausgabewahl zu – das Gerät entscheidet selbst (meist Bluetooth, sobald verbunden).';return}
@@ -839,6 +840,7 @@ $('#crkR').oninput=e=>{S.crk=+e.target.value;$('#crkV').textContent=Math.round(S
 $('#mast').onpointerdown=mark;
 $('#mast').oninput=e=>{S.master=+e.target.value;if($('#dockVol'))$('#dockVol').value=S.master;$('#mastV').textContent=Math.round(S.master*100)+'%';applyFx();save()};
 $('#micBtn').onclick=()=>enableMic();
+$('#micBtn2').onclick=()=>enableMic();
 $('#inSel').onchange=e=>enableMic(e.target.value);
 $('#outSel').onchange=e=>setOut(e.target.value);
 if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(mic.stream)listInputs()});
