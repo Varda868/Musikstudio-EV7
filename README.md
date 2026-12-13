@@ -4,9 +4,9 @@ Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große P
 
 ## Funktionen
 
-- 7 Stile: Pop (Einsteiger: gerader Beat, C–G–Am–F, Piano), Jazz, Blues, Lofi, Lofi Hip Hop, Liquid DnB, Acid Techno. Drums, Bass, Acid und Pads entstehen im Browser (Web Audio). Die Keys sind gesampelt (rund 1,2 MB).
-- Echte Keys-Samples: Rhodes (Lofi, Lofi Hip Hop, Jazz), Upright-Piano (Pop, Blues), Clavinet, Kosmos-Fläche aus einer Unitra-Orgel (Liquid DnB), dazu die Kosmos-Orgel. Im Klang-Fenster der Keys-Spur ist das Instrument frei wählbar. Quellen und Lizenzen stehen in `snd/CREDITS.md`.
-- Drum-Kits: Akustik (Jazz, Blues, DnB), Boom Bap (Pop, Lofi, Lofi Hip Hop), Drumcomputer (Acid) oder Synth, pro Drum-Spur im Klang-Fenster wählbar
+- 7 Stile: Pop (Einsteiger: gerader Beat, C–G–Am–F, Piano), Jazz, Reggaeton (Dembow), Lofi, Lofi Hip Hop, Liquid DnB, Acid Techno. Drums, Bass, Acid und Pads entstehen im Browser (Web Audio). Die Keys sind gesampelt (rund 1,2 MB).
+- Echte Keys-Samples: Rhodes (Lofi, Lofi Hip Hop, Jazz), Upright-Piano (Pop, Reggaeton), Clavinet, Kosmos-Fläche aus einer Unitra-Orgel (Liquid DnB), dazu die Kosmos-Orgel. Im Klang-Fenster der Keys-Spur ist das Instrument frei wählbar. Quellen und Lizenzen stehen in `snd/CREDITS.md`.
+- Drum-Kits: Akustik (Jazz, DnB), Boom Bap (Pop, Lofi, Lofi Hip Hop), Drumcomputer (Reggaeton, Acid) oder Synth, pro Drum-Spur im Klang-Fenster wählbar
 - Ein- und Ausgang getrennt wählbar, z. B. Aufnahme per Klinke und Wiedergabe über Bluetooth. Die Ausgabewahl geht nur, wo der Browser sie unterstützt (setSinkId).
 - Step-Sequencer mit 16 Schritten für Kick, Snare, HiHat, Clap, Bass, Keys und Acid, dazu Akkordfolgen
 - Klang-Fenster pro Spur: eigenen Klang aufnehmen, Audio-Datei laden, Klang-Knete (Tonhöhe, Länge, Farbe), Spurnamen ändern
