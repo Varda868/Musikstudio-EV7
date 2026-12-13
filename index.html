@@ -194,6 +194,8 @@ details{margin-top:14px}summary{cursor:pointer;font:600 16px "Barlow Condensed",
  <div class="card">
   <div class="row"><button id="micBtn" class="big">Mikro einschalten</button><span id="micStat" class="hint" style="margin:0"></span></div>
   <label style="display:block;margin-top:12px;font-weight:600">Eingang<select id="inSel"><option>– erst Mikro einschalten –</option></select></label>
+  <label style="display:block;margin-top:10px">Ausgabe<select id="outSel"><option>Standard (vom Gerät gewählt)</option></select></label>
+  <p class="hint" id="outHint" style="margin:4px 0 0"></p>
   <div class="meter vfd"><i id="inMeter"></i></div>
   <label class="sl">Pegel <input type="range" id="inGain" min="0" max="3" step=".01" value="1"><span id="inGainV">100%</span></label>
   <div class="row"><button id="monBtn">Mithören</button><span class="hint" style="margin:0">nur mit Kopfhörern, sonst pfeift es</span></div>
@@ -226,7 +228,7 @@ details{margin-top:14px}summary{cursor:pointer;font:600 16px "Barlow Condensed",
  <h2>Archiv</h2>
  <div class="row" id="archTabs" style="margin-bottom:12px"><button data-a="samples">Loops</button><button data-a="songs">Songs</button></div>
  <div id="archive"></div>
- <p class="hint" style="border-top:1px solid var(--line);padding-top:10px;margin-top:18px">Klänge: Rhodes-Samples aus „jRhodes3d“ von Jeff Learman, CC BY 4.0 – github.com/sfzinstruments/jlearman.jRhodes3d · Piano und Clavinet aus der Versilian Community Sample Library (VCSL), CC0 · Kosmos-Orgel und -Fläche aus „Caveman Cosmonaut“ von Karoryfer Samples (Unitra B-11), CC0 · alle anderen Klänge werden live im Browser erzeugt.</p>
+ <p class="hint" style="border-top:1px solid var(--line);padding-top:10px;margin-top:18px">Klänge: Rhodes-Samples aus „jRhodes3d“ von Jeff Learman, CC BY 4.0 – github.com/sfzinstruments/jlearman.jRhodes3d · Piano und Clavinet aus der Versilian Community Sample Library (VCSL), CC0 · Kosmos-Orgel und -Fläche aus „Caveman Cosmonaut“ von Karoryfer Samples (Unitra B-11), CC0 · Drum-Kits aus dem Stargate Sample Pack (Karoryfer, Fugue State Audio, microlag), CC0 · alle anderen Klänge werden live im Browser erzeugt.</p>
  <p class="hint">Karte antippen = kurz reinhören, nochmal = Stopp. Gespeichert in diesem Browser auf diesem Gerät. Wichtiges über „Speichern“ als WAV-Datei sichern.</p>
 </section>
 </main>
@@ -321,36 +323,36 @@ const STY={
  groove:{name:'Groove',sub:'Funk, tight',bpm:104,sw:.12,col:'#d32a2a',
   p:{kick:'x..x..x...x..x..',snare:'....X.......X..x',hat:'XxxxXxxxXxxxXxxo',clap:'............x...',bass:'x..x.x....x.xx..',keys:'...x..x....x....',acid:''},
   n:{bass:[0,0,0,12,0,7,0,0,0,0,10,0,12,7,0,0]},prog:[C(52,'Em9',0,3,7,10,14),C(52,'Em9',0,3,7,10,14),C(57,'A9',0,4,7,10,14),C(57,'A9',0,4,7,10,14)],
-  kit:{},bassT:'saw',bassLen:1.5,keysT:'clav',gate:1,vol:{kick:.85,snare:.7,hat:.45,clap:.55,bass:.8,keys:.55},fx:{}},
+  kit:{},dk:'aku',bassT:'saw',bassLen:1.5,keysT:'clav',gate:1,vol:{kick:.85,snare:.7,hat:.45,clap:.55,bass:.8,keys:.55},fx:{}},
  jazz:{name:'Jazz',sub:'Swing, Walking Bass',bpm:128,sw:.33,col:'#1f9592',
   p:{kick:'x.........x.....',snare:'......x.......x.',hat:'x...x.x.x...x.x.',clap:'',bass:'x...x...x...x...',keys:'..x.....x..x....',acid:''},
   n:{bass:[0,0,0,0,4,0,0,0,7,0,0,0,9,0,0,0]},prog:[C(50,'Dm9',0,3,7,10,14),C(55,'G13',0,4,10,16),C(48,'Cmaj9',0,4,7,11,14),C(57,'A7b9',0,4,10,13)],
-  kit:{ride:1,k0:110,k1:50,kd:.3},bassT:'pluck',bassLen:3.5,keysT:'rhodes',gate:3,vol:{kick:.5,snare:.4,hat:.55,bass:.85,keys:.6},fx:{hall:1}},
+  kit:{ride:1,k0:110,k1:50,kd:.3},dk:'aku',bassT:'pluck',bassLen:3.5,keysT:'rhodes',gate:3,vol:{kick:.5,snare:.4,hat:.55,bass:.85,keys:.6},fx:{hall:1}},
  blues:{name:'Blues',sub:'Shuffle, Boogie',bpm:92,sw:.33,col:'#3b5aa3',
   p:{kick:'x.....x.x.......',snare:'....X.......X...',hat:'x.x.x.x.x.x.x.x.',clap:'',bass:'x.x.x.x.x.x.x.x.',keys:'..x...x...x...x.',acid:''},
   n:{bass:[0,0,4,0,7,0,9,0,10,0,9,0,7,0,4,0]},prog:[C(57,'A7',0,4,7,10),C(50,'D7',0,4,7,10),C(57,'A7',0,4,7,10),C(52,'E7',0,4,7,10)],
-  kit:{},bassT:'saw',bassLen:1.7,keysT:'piano',gate:2,vol:{kick:.75,snare:.65,hat:.4,bass:.75,keys:.5},fx:{}},
+  kit:{},dk:'aku',bassT:'saw',bassLen:1.7,keysT:'piano',gate:2,vol:{kick:.75,snare:.65,hat:.4,bass:.75,keys:.5},fx:{}},
  lofi:{name:'Lofi',sub:'chillig, Vinyl',bpm:74,sw:.2,col:'#b07ac6',
   p:{kick:'x......x..x.....',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.xx',clap:'',bass:'x.......x..x....',keys:'x.......x.......',acid:''},
   n:{bass:[0,0,0,0,0,0,0,0,-5,0,0,-2,0,0,0,0]},prog:[C(53,'Fmaj9',0,4,7,11,14),C(52,'Em7',0,3,7,10,14),C(50,'Dm9',0,3,7,10,14),C(48,'Cmaj9',0,4,7,11,14)],
-  kit:{k0:120,k1:48},bassT:'sub',bassLen:6,keysT:'rhodes',gate:7,vol:{kick:.8,snare:.55,hat:.35,bass:.75,keys:.6},fx:{lofi:1,hall:1}},
+  kit:{k0:120,k1:48},dk:'bap',bassT:'sub',bassLen:6,keysT:'rhodes',gate:7,vol:{kick:.8,snare:.55,hat:.35,bass:.75,keys:.6},fx:{lofi:1,hall:1}},
  lofihh:{name:'Lofi Hip Hop',sub:'Boom Bap',bpm:86,sw:.24,col:'#e8a33d',
   p:{kick:'x.......x.x.....',snare:'....X.......X...',hat:'x.x.x.x.x.x.x.o.',clap:'....x.......x...',bass:'x.......x.x.....',keys:'x.....x.........',acid:''},
   n:{bass:[0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0]},prog:[C(51,'Ebmaj9',0,4,7,11,14),C(50,'Dm7',0,3,7,10),C(48,'Cm9',0,3,7,10,14),C(46,'Bbmaj7',0,4,7,11,14)],
-  kit:{k0:130,k1:45,kd:.5},bassT:'sub',bassLen:5,keysT:'rhodes',gate:5,vol:{kick:.9,snare:.75,hat:.35,clap:.3,bass:.75,keys:.55},fx:{lofi:1}},
+  kit:{k0:130,k1:45,kd:.5},dk:'bap',bassT:'sub',bassLen:5,keysT:'rhodes',gate:5,vol:{kick:.9,snare:.75,hat:.35,clap:.3,bass:.75,keys:.55},fx:{lofi:1}},
  dnb:{name:'Liquid DnB',sub:'schnell, flächig',bpm:172,sw:0,col:'#5e9a3a',
   p:{kick:'x.........x.....',snare:'....X.......X...',hat:'x.x.x.xxx.x.x.xx',clap:'.......x.....x..',bass:'x.........x....x',keys:'x...............',acid:''},
   n:{bass:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7]},prog:[C(57,'Am9',0,3,7,10,14),C(53,'Fmaj9',0,4,7,11,14),C(48,'Cmaj9',0,4,7,11,14),C(55,'G6',0,4,7,9,14)],
-  kit:{k0:160,k1:50,kd:.3,sf:2400},bassT:'sub',bassLen:9,bassOct:-12,keysT:'cosmo',gate:15,vol:{kick:.85,snare:.75,hat:.35,clap:.2,bass:.85,keys:.5},fx:{hall:1,echo:1}},
+  kit:{k0:160,k1:50,kd:.3,sf:2400},dk:'aku',bassT:'sub',bassLen:9,bassOct:-12,keysT:'cosmo',gate:15,vol:{kick:.85,snare:.75,hat:.35,clap:.2,bass:.85,keys:.5},fx:{hall:1,echo:1}},
  acid:{name:'Acid Techno',sub:'leicht, 303',bpm:128,sw:0,col:'#e2661c',
   p:{kick:'x...x...x...x...',snare:'',hat:'..o...o...o...o.',clap:'....x.......x...',bass:'',keys:'',acid:'xxXx.xxXx.xXxxXx'},
   n:{acid:[0,0,12,0,0,3,0,12,7,0,0,15,0,12,10,0]},sl:'..s....s...s....',prog:[C(45,'Am',0,3,7),C(45,'Am',0,3,7),C(45,'Am',0,3,7),C(43,'G',0,4,7)],
-  kit:{k0:140,k1:42,kd:.4},bassT:'sub',keysT:'pad',gate:2,vol:{kick:.9,hat:.4,clap:.5,acid:.6},fx:{echo:1}}
+  kit:{k0:140,k1:42,kd:.4},dk:'x0x',bassT:'sub',keysT:'pad',gate:2,vol:{kick:.9,hat:.4,clap:.5,acid:.6},fx:{echo:1}}
 };
 const ORDER=Object.keys(STY);
 const parse=s=>Array.from({length:16},(_,i)=>({x:1,X:2,o:3})[(s||'')[i]]||0);
 
-let S={style:'lofi',bpm:74,pat:{},notes:{},vol:{},mute:{},solo:{},half:0,bars:2,lat:null,master:.85,pad:{x:1,y:.3},arch:'samples',keepPitch:1,kn:{},tname:{},fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}};
+let S={style:'lofi',bpm:74,pat:{},notes:{},vol:{},mute:{},solo:{},half:0,bars:2,lat:null,master:.85,pad:{x:1,y:.3},arch:'samples',keepPitch:1,dkit:{},kn:{},tname:{},fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}};
 try{const j=JSON.parse(localStorage.getItem('ev7')||'null');if(j&&j.pat&&j.pat.kick)S=Object.assign(S,j)}catch(e){}
 const save=()=>{try{localStorage.setItem('ev7',JSON.stringify(S))}catch(e){}};
 function loadStyle(k){const st=STY[k];S.style=k;S.bpm=st.bpm;
@@ -385,9 +387,10 @@ function initAudio(){
  M.an=ac.createAnalyser();M.an.fftSize=512;M.an.smoothingTimeConstant=.8;M.out.connect(M.an);M.out.connect(ac.destination);
  [...TR.map(t=>t.id),'l0','l1','l2','l3','click'].forEach(id=>{const c={in:g(),mute:g(),an:ac.createAnalyser(),lp:ac.createBiquadFilter(),hp:ac.createBiquadFilter()};c.lp.type='lowpass';c.lp.frequency.value=20000;c.hp.type='highpass';c.hp.frequency.value=10;c.an.fftSize=256;c.in.connect(c.lp);c.lp.connect(c.hp);c.hp.connect(c.mute);c.mute.connect(c.an);c.mute.connect(id==='click'?ac.destination:M.bus);CH[id]=c});
  CH.click.in.gain.value=.5;
+ if(S.out&&typeof ac.setSinkId==='function')ac.setSinkId(S.out).catch(()=>{S.out=''});
  if(S.lat==null)S.lat=Math.min(300,Math.round(((ac.baseLatency||0)+(ac.outputLatency||0))*1000+25));
  $('#latR').value=S.lat;$('#latV').textContent=S.lat+' ms';
- applyMix();applyFx();TR.forEach(t=>applyColor(t.id));loadInst(S.keysInst||STY[S.style].keysT);
+ applyMix();applyFx();TR.forEach(t=>applyColor(t.id));loadInst(S.keysInst||STY[S.style].keysT);loadKits();
 }
 const KN0={p:0,l:1,c:.5},kn=id=>S.kn[id]||KN0;
 function applyColor(id){if(!ac||!CH[id])return;const c=kn(id).c,t=ac.currentTime;CH[id].lp.frequency.setTargetAtTime(c<.5?300*Math.pow(2,c/.5*6):20000,t,.03);CH[id].hp.frequency.setTargetAtTime(c>.5?10*Math.pow(2,(c-.5)/.5*7.5):10,t,.03)}
@@ -440,6 +443,13 @@ const SND={
  click(t,hi){osc('sine',hi?1600:1100,t,t+.06,vca(t,.001,.9,.04,CH.click.in))}
 };
 const INST={rhodes:{p:'rh',n:[45,50,55,59,65,71,76],rel:.3},piano:{p:'pi',n:[45,51,57,63,69,75],rel:.35},clav:{p:'cl',n:[48,52,56,60,64,68,72],rel:.06,max:.3},organ:{p:'cv',n:[45,50,55,60,64,69,74],rel:.12},cosmo:{p:'co',n:[45,50,55,60,64,69,74],rel:.9,att:.3,cho:1}};
+const KB={},KITN={aku:['kick','snare','hat','hato','clap','ride'],bap:['kick','snare','hat','hato','clap'],x0x:['kick','snare','hat','hato','clap']};
+const DKOPT=[['','Wie Stil'],['syn','Synth'],['aku','Akustik'],['bap','Boom Bap'],['x0x','Drumcomputer']],DRUMS=['kick','snare','hat','clap'];
+const kitOf=id=>(S.dkit&&S.dkit[id])||STY[S.style].dk||'syn';
+async function loadKit(k){if(!KITN[k]||KB[k]||!ac)return;KB[k]={};
+ await Promise.all(KITN[k].map(async n=>{try{const r=await fetch(`snd/${k}_${n}.mp3`);if(!r.ok)return;const b=await ac.decodeAudioData(await r.arrayBuffer()),d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.01)i++;i=Math.max(0,i-20);
+  const o=ac.createBuffer(1,d.length-i,b.sampleRate);o.getChannelData(0).set(d.subarray(i));KB[k][n]=o}catch(e){}}))}
+function loadKits(){DRUMS.forEach(id=>loadKit(kitOf(id)))}
 const KINST=[['','Wie Stil'],['rhodes','Rhodes'],['piano','Piano'],['clav','Clavinet'],['organ','Kosmos-Orgel'],['cosmo','Kosmos-Fläche'],['pad','Synth-Fläche']];
 async function loadInst(k){const I=INST[k];if(!I||I.ok||I.busy||!ac)return;I.busy=true;I.b={};
  try{await Promise.all(I.n.map(async n=>{const r=await fetch(`snd/${I.p}${n}.mp3`);if(!r.ok)throw 0;const b=await ac.decodeAudioData(await r.arrayBuffer()),d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;i=Math.max(0,i-40);
@@ -453,6 +463,7 @@ function bassNote(st,r,off){let m=r;while(m>40)m-=12;while(m<28)m+=12;return m+(
 function trig(id,l,t,bar,val){const st=STY[S.style],ch=st.prog[bar%4],o=CH[id].in,vel=val===2?1:.78,sd=stepDur(),K=kn(id),pm=Math.pow(2,K.p/12),b=tsBuf(id);
  if(b){let semi=0;if(id==='bass')semi=bassNote(st,ch.r,S.notes.bass[l]||0)-bassNote(st,st.prog[0].r,0);else if(id==='keys')semi=ch.r-st.prog[0].r;else if(id==='acid')semi=ch.r+(S.notes.acid[l]||0)-st.prog[0].r;
   playSmp(b,t,vel,o,pm*Math.pow(2,semi/12),K.l);return}
+ if(DRUMS.includes(id)){const kk=kitOf(id),kb=KB[kk];if(kb){const nm=id==='hat'?(st.kit.ride&&kb.ride?'ride':val===3?'hato':'hat'):id,sb=kb[nm];if(sb){playSmp(sb,t,vel*(id==='hat'?.75:.95),o,pm,K.l);return}}}
  const k={...st.kit,pm,lm:K.l};
  switch(id){case 'kick':SND.kick(t,vel,o,k);break;case 'snare':SND.snare(t,vel,o,k);break;case 'hat':SND.hat(t,vel,o,k,val);break;case 'clap':SND.clap(t,vel,o,k);break;
   case 'bass':SND.bass(t,vel,o,st,bassNote(st,ch.r,S.notes.bass[l]||0)+K.p,sd*(st.bassLen||1.6)*K.l);break;
@@ -523,7 +534,14 @@ async function enableMic(devId){initAudio();
   mic.gain.gain.value=+$('#inGain').value;mic.src.connect(mic.gain);await listInputs();
   $('#micBtn').textContent='Mikro an';$('#micBtn').classList.add('on');$('#micStat').textContent=st.getAudioTracks()[0].label||'';return true}
  catch(e){toast(e&&e.name==='NotAllowedError'?'Mikro nicht erlaubt – in den Browser-Einstellungen freigeben (in einer Vorschau-Ansicht geht es nicht).':'Mikro-Fehler: '+(e&&e.message||e));return false}}
-async function listInputs(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const cur=mic.stream?mic.stream.getAudioTracks()[0].getSettings().deviceId:'';
+async function listOutputs(all){const os=all.filter(d=>d.kind==='audiooutput'&&d.deviceId),can=ac&&typeof ac.setSinkId==='function',sel=$('#outSel');
+ if(!can||!os.length){sel.disabled=true;$('#outHint').textContent=can?'Erst Mikro einschalten, dann erscheinen die Ausgänge.':'Dieser Browser lässt keine Ausgabewahl zu – das Gerät entscheidet selbst (meist Bluetooth, sobald verbunden).';return}
+ sel.disabled=false;$('#outHint').textContent='Tipp: Bei Bluetooth unter „Profi: Latenz-Ausgleich“ nachstellen, Bluetooth hat viel Verzögerung.';
+ sel.innerHTML='<option value="">Standard (vom Gerät gewählt)</option>'+os.filter(d=>d.deviceId!=='default').map(d=>`<option value="${esc(d.deviceId)}"${d.deviceId===S.out?' selected':''}>${esc(d.label||'Ausgang')}</option>`).join('')}
+async function setOut(id){if(!ac||typeof ac.setSinkId!=='function')return;try{await ac.setSinkId(id||'');S.out=id||'';save();
+ setTimeout(()=>{if(ac.outputLatency){S.lat=Math.min(400,Math.round(((ac.baseLatency||0)+ac.outputLatency)*1000+25));$('#latR').value=S.lat;$('#latV').textContent=S.lat+' ms';save();toast('Ausgabe gewechselt – Latenz auf '+S.lat+' ms gestellt')}else toast('Ausgabe gewechselt')},600)}
+ catch(e){toast('Ausgabe ließ sich nicht wechseln')}}
+async function listInputs(){try{const all=await navigator.mediaDevices.enumerateDevices();listOutputs(all);const ds=all.filter(d=>d.kind==='audioinput');const cur=mic.stream?mic.stream.getAudioTracks()[0].getSettings().deviceId:'';
  $('#inSel').innerHTML=ds.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId===cur?' selected':''}>${esc(d.label||'Eingang '+(i+1))}</option>`).join('')}catch(e){}}
 async function startRec(){
  if(rec.state){cancelRec();return}
@@ -660,7 +678,7 @@ function drawPad(){const[x,w,h]=fit(pad);x.fillStyle='#151a14';x.fillRect(0,0,w,
  const R=20,px=R+S.pad.x*(w-2*R),py=R+(1-S.pad.y)*(h-2*R);x.strokeStyle='rgba(255,160,90,.5)';x.lineWidth=1;x.beginPath();x.moveTo(px,0);x.lineTo(px,h);x.moveTo(0,py);x.lineTo(w,py);x.stroke();x.fillStyle='#ff8a4a';x.shadowColor='#ff8a4a';x.shadowBlur=14;x.beginPath();x.arc(px,py,14,0,7);x.fill();x.shadowBlur=0}
 
 /* ---------- Events ---------- */
-$('#styles').onclick=e=>{const b=e.target.closest('.sty');if(!b)return;initAudio();loadStyle(b.dataset.k);acidPrev=null;renderStyles();renderGrid();renderFx();applyMix();applyFx();save();coachEv('style');loadInst(S.keysInst||STY[b.dataset.k].keysT);
+$('#styles').onclick=e=>{const b=e.target.closest('.sty');if(!b)return;initAudio();loadStyle(b.dataset.k);acidPrev=null;renderStyles();renderGrid();renderFx();applyMix();applyFx();save();coachEv('style');loadInst(S.keysInst||STY[b.dataset.k].keysT);loadKits();
  $$('#styles .sty').find(x=>x.dataset.k===b.dataset.k)?.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'})};
 $('#grid').onclick=e=>{const c=e.target.closest('.cell'),n=e.target.closest('.tn');
  if(c){const p=S.pat[c.dataset.t],s=+c.dataset.s;p[s]=p[s]?0:1;c.className=c.className.replace(/ (on|acc|open)/g,'')+(p[s]?' on':'');save();coachEv('step')}
@@ -687,6 +705,7 @@ $('#fxb').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;initAud
 $('#mast').oninput=e=>{S.master=+e.target.value;$('#mastV').textContent=Math.round(S.master*100)+'%';applyFx();save()};
 $('#micBtn').onclick=()=>enableMic();
 $('#inSel').onchange=e=>enableMic(e.target.value);
+$('#outSel').onchange=e=>setOut(e.target.value);
 if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)navigator.mediaDevices.addEventListener('devicechange',()=>{if(mic.stream)listInputs()});
 $('#inGain').oninput=e=>{const v=+e.target.value;$('#inGainV').textContent=Math.round(v*100)+'%';if(mic.gain)mic.gain.gain.setTargetAtTime(v,ac.currentTime,.02)};
 $('#monBtn').onclick=e=>{if(!mic.mon){toast('Erst Mikro einschalten');return}const on=!e.currentTarget.classList.contains('on');e.currentTarget.classList.toggle('on',on);mic.mon.gain.setTargetAtTime(on?1:0,ac.currentTime,.02)};
@@ -712,7 +731,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serv
 
 /* ---------- Klang-Fenster ---------- */
 let sndId=null,shotBusy=false;
-function openSnd(id){sndId=id;$('#kInstW').hidden=id!=='keys';if(id==='keys')renderKInst();const t=TR.find(x=>x.id===id);$('#sndTr').textContent=t.name;$('#sndName').value=S.tname[id]||'';$('#sndName').placeholder=t.name;
+function openSnd(id){sndId=id;$('#kInstW').hidden=!(id==='keys'||DRUMS.includes(id));renderKInst();const t=TR.find(x=>x.id===id);$('#sndTr').textContent=t.name;$('#sndName').value=S.tname[id]||'';$('#sndName').placeholder=t.name;
  const K=kn(id);$('#knP').value=K.p;$('#knL').value=K.l;$('#knC').value=K.c;knLabels();sndInfo();$('#snd').hidden=false;prevSnd();coachEv('snd')}
 function sndInfo(){const it=MEM.trk.get(sndId);$('#sndStat').textContent=shotBusy?$('#sndStat').textContent:it?`Eigener Klang · ${(it.d.length/it.sr).toFixed(2)} s`:'Original-Klang';
  const cv=$('#sndWave');const b=it?{getChannelData:()=>it.d}:null;drawWave(cv,b,'#9cf1c0')}
@@ -726,8 +745,11 @@ async function recShot(){if(shotBusy)return;if(rec.state){toast('Erst die Loop-A
  mic.tap.setOn(true);btn.classList.add('live');st.textContent='● Jetzt!';await new Promise(r=>setTimeout(r,1900));
  const d=mic.tap.all();mic.tap.setOn(false);btn.classList.remove('live');shotBusy=false;
  const o=d&&shot(d,ac.sampleRate);if(!o){$('#sndStat').textContent='Nichts gehört – lauter oder näher ans Mikro';return}await storeShot(o,ac.sampleRate);toast('Eigener Klang gespeichert')}
-function renderKInst(){$('#kInst').innerHTML=KINST.map(([k,n])=>`<button data-ki="${k}" class="${(S.keysInst||'')===k?'on':''}">${n}</button>`).join('')}
-$('#kInst').onclick=async e=>{const b=e.target.closest('[data-ki]');if(!b)return;S.keysInst=b.dataset.ki||null;save();renderKInst();const k=S.keysInst||STY[S.style].keysT;await loadInst(k);prevSnd()};
+function renderKInst(){const dr=DRUMS.includes(sndId),opts=dr?DKOPT:KINST,cur=dr?((S.dkit||{})[sndId]||''):(S.keysInst||'');$('#kInstW h3').textContent=dr?'Drum-Kit':'Instrument';
+ $('#kInst').innerHTML=opts.map(([k,n])=>`<button data-ki="${k}" class="${cur===k?'on':''}">${n}</button>`).join('')}
+$('#kInst').onclick=async e=>{const b=e.target.closest('[data-ki]');if(!b)return;const v=b.dataset.ki||null;
+ if(DRUMS.includes(sndId)){S.dkit=S.dkit||{};if(v)S.dkit[sndId]=v;else delete S.dkit[sndId];save();renderKInst();await loadKit(kitOf(sndId));if(MEM.trk.has(sndId))toast('Hinweis: Dein eigener Klang hat Vorrang – „Original-Klang“ tippen, um das Kit zu hören');prevSnd();return}
+ S.keysInst=v;save();renderKInst();await loadInst(S.keysInst||STY[S.style].keysT);prevSnd()};
 $('#sndRec').onclick=recShot;
 $('#sndPlay').onclick=prevSnd;
 $('#sndFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;initAudio();try{const b=await ac.decodeAudioData(await f.arrayBuffer()),ch=[];for(let i=0;i<b.numberOfChannels;i++)ch.push(b.getChannelData(i));
