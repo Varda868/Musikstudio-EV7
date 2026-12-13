@@ -16,7 +16,7 @@ Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große P
 - Song-Mitschnitt des Gesamtsignals
 - Songs als MP3 teilen: Songname und kleiner Text änderbar, landen als ID3-Titel und -Kommentar in der Datei. Das Cover zeigt das EV7-Logo mit dem Songnamen. Der MP3-Encoder (lamejs) wird beim ersten Teilen aus dem CDN geladen und danach offline zwischengespeichert.
 - Archiv in IndexedDB: Loops und Songs anhören, umbenennen, als WAV speichern, zurück in eine Loop-Spur laden
-- Geführter Modus mit Bedienhinweisen
+- Zwei Anleitungen: „Auf geht's!“ (5 Schritte, nur die Basics) und „Meisterklasse“ (17 Schritte, alle Funktionen)
 - Offline-fähig über einen Service Worker, installierbar als App
 
 ## Installation

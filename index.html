@@ -260,6 +260,22 @@ nav button.on{transform:translateY(4px);box-shadow:inset 0 2px 3px rgba(0,0,0,.3
 </nav>
 <div id="coach" hidden><img src="logo.jpg" alt=""><b id="coT"></b><p id="coD"></p><div class="row"><button id="coSkip">Anleitung beenden</button><button id="coNext" style="background:var(--teal);color:#fff">Weiter</button></div></div>
 <div id="toast" class="vfd"></div>
+<style>
+#gm{position:fixed;inset:0;z-index:68;background:rgba(29,21,15,.6);display:grid;place-items:center;padding:16px}
+#gm[hidden]{display:none}
+#gm .box{background:#fbf5e6;border:1px solid var(--ink);padding:16px;width:min(440px,100%);box-shadow:6px 6px 0 rgba(0,0,0,.4)}
+#gm .plate{display:flex;justify-content:space-between;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:12px}
+#gm .plate span:last-child{color:var(--red)}
+#gm .opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:12px;min-height:72px;text-transform:none;letter-spacing:0}
+#gm .opt b{display:block;font:700 22px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}
+#gm .opt span{display:block;font:14px/1.35 "Courier Prime",monospace;margin-top:4px}
+</style>
+<div id="gm" hidden><div class="box" role="dialog" aria-label="Anleitung wählen">
+ <div class="plate"><span>Bedienhinweis</span><span>Anleitung wählen</span></div>
+ <button class="opt big" id="gmB"><b>Auf geht's!</b><span>Nur die Basics – 5 Schritte: Stil, Play, Beat, Mischen, Aufnehmen.</span></button>
+ <button class="opt" id="gmM"><b>Meisterklasse</b><span>Alle Funktionen – 17 Schritte: Tempo, Würfeln, Klang-Fenster, FX, Klinke & Bluetooth, Loops, Songs, Teilen …</span></button>
+ <div class="row" style="justify-content:flex-end"><button id="gmX">Abbrechen</button></div>
+</div></div>
 <div id="dlg" hidden><div class="box"><p id="dlgT" style="font-weight:600;margin-top:0"></p><input id="dlgI" maxlength="60"><div class="row"><button id="dlgNo">Abbrechen</button><button id="dlgOk" style="background:var(--red);color:#fff">OK</button></div></div></div>
 
 <style>
@@ -639,18 +655,34 @@ function tab(n){cur=n;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'
  if(n==='arch')renderArch();if(n==='rec')renderSlots();if(n==='mix')renderStrips();window.scrollTo(0,0)}
 
 /* ---------- Anleitung ---------- */
-const GUIDE=[
- {tab:'beat',el:'#styles',t:'1. Wähle einen Stil',d:'Tippe auf eine Karte, z. B. Lofi oder Liquid DnB. Jeder Stil bringt Beat, Bass und Akkorde mit.',ev:'style'},
- {tab:'beat',el:'#play',t:'2. Starte den Beat',d:'Drück oben den roten Play-Knopf.',ev:'play'},
- {tab:'beat',el:'#grid',t:'3. Bau den Beat um',d:'Jedes Kästchen ist ein Schlag. Antippen schaltet ihn an oder aus.',ev:'step'},
- {tab:'beat',el:'#grid .tn',t:'4. Dein eigener Klang',d:'Tipp auf einen Spurnamen. Im Klang-Fenster kannst du ein Geräusch aufnehmen (Klatschen, Bellen, Beatbox), eine Datei laden oder den Klang kneten.',ev:'snd'},
- {tab:'mix',el:'#strips',t:'5. Mischen',d:'Schieb die Regler rauf und runter. M schaltet eine Spur stumm, S lässt nur diese Spur spielen.',ev:'fader'},
- {tab:'fx',el:'#padW',t:'6. Effekte',d:'Wisch mit dem Finger übers Feld: links und rechts = dumpf oder hell, oben = mehr Raum.',ev:'pad'},
- {tab:'rec',el:'#recbtn',t:'7. Nimm einen Loop auf',d:'Mikro einschalten, Länge wählen, roten Knopf drücken. Nach 4 Klicks läuft die Aufnahme – danach spielt sie im Loop mit.',ev:'rec'},
- {tab:'arch',el:'#archive',t:'8. Dein Archiv',d:'Hier landen alle Loops und Songs. Anhören, umbenennen, als WAV speichern oder wieder in eine Loop-Spur laden.',ev:null}];
+const G_BASIC=[
+ {tab:'beat',el:'#styles',t:'Wähle einen Stil',d:'Tippe auf eine Karte, z. B. Lofi oder Liquid DnB. Jeder Stil bringt Beat, Bass und Akkorde mit.',ev:'style'},
+ {tab:'beat',el:'#play',t:'Starte den Beat',d:'Drück oben den roten Play-Knopf.',ev:'play'},
+ {tab:'beat',el:'#grid',t:'Bau den Beat um',d:'Jedes Kästchen ist ein Schlag. Antippen schaltet ihn an oder aus.',ev:'step'},
+ {tab:'mix',el:'#strips',t:'Mischen',d:'Schieb die Regler rauf und runter. M schaltet eine Spur stumm, S lässt nur diese Spur spielen.',ev:'fader'},
+ {tab:'rec',el:'#recbtn',t:'Nimm einen Loop auf',d:'Oben „Mikro einschalten“, dann den roten Knopf drücken. Nach 4 Klicks läuft die Aufnahme und spielt danach im Loop mit.',ev:'rec'}];
+const G_MASTER=[
+ {tab:'beat',el:'#styles',t:'Stil wählen',d:'Sieben Stile von Groove bis Acid Techno. Jeder bringt Tempo, Muster, Akkordfolge, Drum-Kit und Instrumente mit.',ev:'style'},
+ {tab:'beat',el:'#play',t:'Play und Stopp',d:'Roter Knopf oben. Am PC geht auch die Leertaste.',ev:'play'},
+ {tab:'beat',el:'.bpm',t:'Tempo',d:'Mit − und + das Tempo ändern, gedrückt halten geht schneller. Die grüne Anzeige darunter zeigt Takt und Akkord.',ev:null},
+ {tab:'beat',el:'#grid',t:'Beat-Raster',d:'16 Schläge pro Spur. Antippen = an/aus. Auf dem Handy mit „Schläge 1–8 / 9–16“ umblättern.',ev:'step'},
+ {tab:'beat',el:'#dice',t:'Würfeln und Original',d:'Würfeln ändert ein paar Schläge und Basstöne nach Zufall, das Grundgerüst bleibt. „Original“ setzt das Muster zurück.',ev:null},
+ {tab:'beat',el:'#grid .tn',t:'Klang-Fenster',d:'Tipp auf einen Spurnamen: eigenen Klang aufnehmen, Datei laden, Name ändern, Klang kneten (Tonhöhe, Länge, Farbe), bei Drums das Kit und bei Keys das Instrument wählen.',ev:'snd'},
+ {tab:'mix',el:'#strips',t:'Mischpult',d:'Regler für alle Spuren und die 4 Loop-Spuren. M = stumm, S = solo. Das grüne Licht im Regler zeigt den Pegel.',ev:'fader'},
+ {tab:'fx',el:'#padW',t:'FX-Pad',d:'Wischen: links/rechts = dumpf/hell, unten/oben = trocken/viel Raum.',ev:'pad'},
+ {tab:'fx',el:'#fxb',t:'Effekt-Tasten',d:'Echo, Hall, Lo-Fi (Knistern), Wobble (pumpender Filter). „Pad springt zurück“ macht das Filter beim Loslassen wieder hell. Darunter die Gesamtlautstärke.',ev:null},
+ {tab:'rec',el:'#micBtn',t:'Mikro und Klinke',d:'Mikro einschalten, dann unter „Eingang“ Handy-Mikro, Headset oder Line-In wählen und unter „Ausgabe“ z. B. Bluetooth (wenn der Browser das kann). Pegel so einstellen, dass die Anzeige nicht rot wird.',ev:null},
+ {tab:'rec',el:'#lenSel',t:'Loop-Länge und Tonhöhe',d:'1, 2 oder 4 Takte. „Tonhöhe halten“ sorgt dafür, dass Loops bei Tempo-Änderungen gleich hoch bleiben.',ev:null},
+ {tab:'rec',el:'#recbtn',t:'Loop aufnehmen',d:'Roter Knopf: erst 1 Takt Vorzählen, dann taktgenaue Aufnahme. Danach spielt sie im Loop mit.',ev:'rec'},
+ {tab:'rec',el:'#slots',t:'Loop-Spuren',d:'Vier Spuren. Antippen wählt das Ziel der nächsten Aufnahme, „Leeren“ löscht. Mit „Audio-Datei laden“ kommen auch fertige Loops rein.',ev:null},
+ {tab:'rec',el:'#songBtn',t:'Song aufnehmen',d:'Schneidet alles mit, was du hörst. Nochmal tippen = fertig, der Song landet im Archiv.',ev:null},
+ {tab:'rec',el:'#latR',t:'Latenz-Ausgleich',d:'Klingt eine Aufnahme zu spät, den Wert erhöhen, zu früh, verringern. Bei Bluetooth fast immer nötig.',ev:null},
+ {tab:'arch',el:'#archTabs',t:'Archiv',d:'Loops und Songs. Karte antippen = reinhören. Loops lassen sich wieder in eine Loop-Spur laden, alles als WAV speichern.',ev:null},
+ {tab:'arch',el:'#archive',t:'Teilen als MP3',d:'Bei Songs „Teilen“: Name und kleinen Text eingeben, das Cover mit EV7-Logo entsteht automatisch, dann per WhatsApp & Co. verschicken.',ev:null}];
+let GUIDE=G_BASIC;
 let gi=-1;
 function showCoach(){const g=GUIDE[gi];if(!g){coachEnd();return}tab(g.tab);$$('.glow').forEach(e=>e.classList.remove('glow'));const el=$(g.el);if(el){el.classList.add('glow');setTimeout(()=>el.scrollIntoView({block:'center',behavior:'smooth'}),80)}
- $('#coT').textContent=g.t;$('#coD').textContent=g.d;$('#coNext').textContent=gi===GUIDE.length-1?'Fertig':'Weiter';$('#coach').hidden=false}
+ $('#coT').textContent=`${gi+1}/${GUIDE.length} · ${g.t}`;const dt=el&&el.closest('details');if(dt)dt.open=true;$('#coD').textContent=g.d;$('#coNext').textContent=gi===GUIDE.length-1?'Fertig':'Weiter';$('#coach').hidden=false}
 function coachEv(ev){if(gi>=0&&GUIDE[gi]&&GUIDE[gi].ev===ev){gi++;setTimeout(showCoach,600)}}
 function coachEnd(){gi=-1;$('#coach').hidden=true;$$('.glow').forEach(e=>e.classList.remove('glow'))}
 
@@ -692,7 +724,8 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|TEXT
 function bpmSet(v){S.bpm=Math.max(60,Math.min(180,v));$('#bpmV').textContent=S.bpm;if(ac){applyFx();schedStretch()}save()}
 [['#bpmDn',-1],['#bpmUp',1]].forEach(([s,d])=>{const b=$(s);let iv,to;const end=()=>{clearTimeout(to);clearInterval(iv)};
  b.addEventListener('pointerdown',()=>{bpmSet(S.bpm+d);to=setTimeout(()=>iv=setInterval(()=>bpmSet(S.bpm+d),70),400)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,end))});
-$('#help').onclick=()=>{gi=0;showCoach()};
+$('#help').onclick=()=>{$('#gm').hidden=false};
+$('#gmB').onclick=()=>{$('#gm').hidden=true;GUIDE=G_BASIC;gi=0;showCoach()};$('#gmM').onclick=()=>{$('#gm').hidden=true;GUIDE=G_MASTER;gi=0;showCoach()};$('#gmX').onclick=()=>{$('#gm').hidden=true};$('#gm').onclick=e=>{if(e.target.id==='gm')$('#gm').hidden=true};
 $('#coNext').onclick=()=>{gi++;showCoach()};$('#coSkip').onclick=coachEnd;
 $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#strips').addEventListener('pointerdown',e=>{const f=e.target.closest('.fad');if(!f)return;f.setPointerCapture(e.pointerId);const mv=ev=>{const r=f.getBoundingClientRect();S.vol[f.dataset.id]=Math.max(0,Math.min(1,1-(ev.clientY-r.top)/r.height));paintFad(f);applyMix()};
@@ -721,7 +754,7 @@ $('#songBtn').onclick=toggleSong;
 $('#latR').oninput=e=>{S.lat=+e.target.value;$('#latV').textContent=S.lat+' ms';save()};
 $('#archTabs').onclick=e=>{const b=e.target.closest('[data-a]');if(b){stopPrev();S.arch=b.dataset.a;save();renderArch()}};
 $('#archive').onclick=e=>{const b=e.target.closest('[data-act]');if(b)archAct(b.dataset.act,b.closest('.item').dataset.id,b.tagName==='BUTTON'?b:null)};
-function go(guide){initAudio();$('#splash').classList.add('hide');setTimeout(()=>$('#splash').hidden=true,500);if(guide){gi=0;showCoach()}}
+function go(guide){initAudio();$('#splash').classList.add('hide');setTimeout(()=>$('#splash').hidden=true,500);if(guide)$('#gm').hidden=false}
 $('#goGuide').onclick=()=>go(true);$('#goFree').onclick=()=>go(false);
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#inst').hidden=true};
