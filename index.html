@@ -284,6 +284,28 @@ nav button.on{transform:translateY(4px);box-shadow:inset 0 2px 3px rgba(0,0,0,.3
  <label class="sl">Farbe <input type="range" id="knC" min="0" max="1" step=".01"><span id="knCv"></span></label>
  <div class="row" style="margin-top:8px"><button id="sndReset">Original-Klang</button><button id="sndOk" class="on" style="margin-left:auto;transform:none">Fertig</button></div>
 </div></div>
+<style>
+#shr{position:fixed;inset:0;z-index:66;background:rgba(29,21,15,.6);display:grid;place-items:end center;padding:10px}
+#shr[hidden]{display:none}
+#shr .box{background:#fbf5e6;border:1px solid var(--ink);padding:14px 16px calc(16px + env(safe-area-inset-bottom));width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:6px 6px 0 rgba(0,0,0,.4)}
+#shr .plate{display:flex;justify-content:space-between;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+#shr .plate span:last-child{color:var(--red)}
+#shrCov{display:block;width:min(240px,60vw);aspect-ratio:1;margin:0 auto 10px;border:1px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.3)}
+#shr label{display:block;font:600 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em}
+#shrName,#shrTxt{display:block;width:100%;border:1px solid var(--ink);border-radius:2px;padding:8px 10px;font:16px Barlow,sans-serif;background:#fff;margin:4px 0 10px;text-transform:none;letter-spacing:0}
+#shrTxt{min-height:70px;resize:vertical}
+#shrStat{padding:6px 8px;margin-bottom:10px;font-size:17px}
+#shr button:disabled{opacity:.45}
+</style>
+<div id="shr" hidden><div class="box" role="dialog" aria-label="Song teilen">
+ <div class="plate"><span>Song teilen</span><span>MP3</span></div>
+ <canvas id="shrCov" width="600" height="600"></canvas>
+ <label>Songname<input id="shrName" maxlength="40"></label>
+ <label>Kleiner Text<textarea id="shrTxt" maxlength="140" placeholder="z. B. Gemacht mit EV7 – viel Spaß beim Hören!"></textarea></label>
+ <div class="vfd" id="shrStat"></div>
+ <div class="row"><button id="shrGo" class="big" disabled>Teilen</button><button id="shrSave" disabled>MP3 speichern</button><button id="shrClose" style="margin-left:auto">Schließen</button></div>
+ <p class="hint">Name und Text stehen in der MP3 (Titel und Kommentar), das Cover zeigt das EV7-Logo mit dem Songnamen.</p>
+</div></div>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -544,12 +566,13 @@ async function archAct(act,id,btn){initAudio();const st=S.arch,it=MEM[st].get(id
  if(act==='dl'){const blob=st==='samples'?wav(it.ch,it.sr):it.blob,fn=(it.name.replace(/[^\p{L}\p{N} ._-]/gu,'-').trim()||'ev7')+'.wav';
   try{const f=new File([blob],fn,{type:'audio/wav'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],title:it.name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ if(act==='share'){stopPrev();openShare(id);return}
  if(act==='ren'){const n=await ask('Neuer Name:',it.name);if(n){it.name=n;await dbPut(st,it);renderArch()}}
  if(act==='del'){if(await ask(`„${it.name}“ wirklich löschen?`,null)){stopPrev();await dbDel(st,id);renderArch()}}}
 async function renderArch(){$$('#archTabs button').forEach(b=>b.classList.toggle('on',b.dataset.a===S.arch));const st=S.arch,list=(await dbAll(st)).sort((a,b)=>b.date-a.date),box=$('#archive');
  if(!list.length){box.innerHTML=`<p class="hint">Noch leer. ${st==='songs'?'Unter „Aufnahme“ auf „Song aufnehmen“ tippen – dann wird alles mitgeschnitten, was du hörst.':'Nimm einen Loop auf oder lade eine Datei – er landet automatisch hier.'}</p>`;return}
  box.innerHTML=list.map(it=>`<div class="item" data-id="${esc(it.id)}"><div class="tap" data-act="play"><b>${esc(it.name)}</b><span>${dstr(it.date)} · ${(+it.dur).toFixed(1)} s${it.bpm?' · '+esc(it.bpm)+' BPM':''}${it.bars?' · '+esc(it.bars)+' Takt'+(it.bars>1?'e':''):''}</span>${st==='samples'?'<canvas class="aw"></canvas>':''}</div>
- <div class="row"><button data-act="play">Hören</button>${st==='samples'?'<button data-act="load">In Loop</button>':''}<button data-act="dl">Speichern</button><button data-act="ren">Umbenennen</button><button data-act="del">Löschen</button></div></div>`).join('');if(st==='samples')list.forEach(it=>archWave(it.id,-1))}
+ <div class="row"><button data-act="play">Hören</button>${st==='samples'?'<button data-act="load">In Loop</button>':'<button data-act="share" style="background:linear-gradient(#e2683a,#b93d16);color:#fff7e8">Teilen</button>'}<button data-act="dl">Speichern</button><button data-act="ren">Umbenennen</button><button data-act="del">Löschen</button></div></div>`).join('');if(st==='samples')list.forEach(it=>archWave(it.id,-1))}
 
 /* ---------- UI ---------- */
 const narrow=()=>innerWidth<700;let cols=[],cur='beat',lastNow=-1;
@@ -696,6 +719,45 @@ $('#sndName').oninput=e=>{const v=e.target.value.trim();if(v)S.tname[sndId]=v;el
 $('#sndReset').onclick=async()=>{await dbDel('trk',sndId);delete BUFC[sndId];delete S.kn[sndId];delete S.tname[sndId];save();applyColor(sndId);openSnd(sndId);renderGrid()};
 $('#sndOk').onclick=()=>{$('#snd').hidden=true;renderGrid()};
 $('#snd').onclick=e=>{if(e.target.id==='snd'&&!shotBusy){$('#snd').hidden=true;renderGrid()}};
+
+/* ---------- Teilen als MP3 ---------- */
+const LOGO=new Image();LOGO.src='logo.jpg';
+let lameP=null,shr={id:null,frames:null,busy:false,tok:0};
+function loadLame(){if(window.lamejs)return Promise.resolve();if(lameP)return lameP;
+ const urls=['https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js','https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'];
+ lameP=new Promise((res,rej)=>{let i=0;const next=()=>{if(i>=urls.length){lameP=null;rej(new Error('MP3-Baustein nicht ladbar – Internet an?'));return}const sc=document.createElement('script');sc.src=urls[i++];sc.onload=()=>window.lamejs?res():next();sc.onerror=next;document.head.appendChild(sc)};next()});return lameP}
+const f2i=a=>{const o=new Int16Array(a.length);for(let i=0;i<a.length;i++){const v=Math.max(-1,Math.min(1,a[i]));o[i]=v<0?v*32768:v*32767}return o};
+async function toMp3(buf,prog,tok){await loadLame();const ch=Math.min(2,buf.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,buf.sampleRate,192),L=f2i(buf.getChannelData(0)),R=ch>1?f2i(buf.getChannelData(1)):null,out=[],B=1152*16;
+ for(let i=0,k=0;i<L.length;i+=B,k++){if(tok!==shr.tok)return null;const d=R?enc.encodeBuffer(L.subarray(i,i+B),R.subarray(i,i+B)):enc.encodeBuffer(L.subarray(i,i+B));if(d.length)out.push(new Uint8Array(d.buffer,d.byteOffset,d.length).slice());if(k%8===0){prog(i/L.length);await new Promise(r=>setTimeout(r,0))}}
+ const e=enc.flush();if(e.length)out.push(new Uint8Array(e.buffer,e.byteOffset,e.length).slice());return out}
+function u16(str){const a=[0xFF,0xFE];for(const c of str){const cu=c.charCodeAt(0);a.push(cu&255,cu>>8)}return a}
+function id3f(id,data){const n=data.length,h=[...id].map(c=>c.charCodeAt(0));return Uint8Array.from([...h,(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255,0,0,...data])}
+function id3(title,txt,jpg){const fr=[id3f('TIT2',[1,...u16(title)]),id3f('TPE1',[1,...u16('EV7 Musikstudio')]),id3f('TALB',[1,...u16('EV7 Musikstudio')]),id3f('TYER',[0,...[...String(new Date().getFullYear())].map(c=>c.charCodeAt(0))])];
+ if(txt)fr.push(id3f('COMM',[1,0x64,0x65,0x75,0xFF,0xFE,0,0,...u16(txt)]));
+ if(jpg){const head=[0,...[...'image/jpeg'].map(c=>c.charCodeAt(0)),0,3,0],d=new Uint8Array(head.length+jpg.length);d.set(head);d.set(jpg,head.length);const n=d.length,f=new Uint8Array(10+n);f.set([65,80,73,67,(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255,0,0]);f.set(d,10);fr.push(f)}
+ const size=fr.reduce((a,f)=>a+f.length,0),h=Uint8Array.from([73,68,51,3,0,0,(size>>21)&127,(size>>14)&127,(size>>7)&127,size&127]);return[h,...fr]}
+function drawCover(){const cv=$('#shrCov'),x=cv.getContext('2d'),W=600;x.fillStyle='#f2ead6';x.fillRect(0,0,W,W);if(LOGO.complete&&LOGO.naturalWidth)x.drawImage(LOGO,40,70,520,520);
+ x.fillStyle='#5b3a22';x.fillRect(0,0,W,78);x.fillStyle='#c9461d';x.fillRect(0,78,W,6);
+ const t=($('#shrName').value.trim()||'Mein Song').toUpperCase();let fs=46;x.fillStyle='#f2ead6';x.textAlign='center';x.textBaseline='middle';
+ do{x.font=`700 ${fs}px "Barlow Condensed","Arial Narrow",sans-serif`;fs-=2}while(x.measureText(t).width>W-40&&fs>18);x.fillText(t,W/2,41);
+ x.strokeStyle='#2a2018';x.lineWidth=4;x.strokeRect(2,2,W-4,W-4)}
+function coverJpg(){let u;try{u=$('#shrCov').toDataURL('image/jpeg',.85)}catch(e){return null}const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function mp3File(){const name=$('#shrName').value.trim()||'Mein Song',txt=$('#shrTxt').value.trim();drawCover();
+ const blob=new Blob([...id3(name,txt,coverJpg()),...shr.frames],{type:'audio/mpeg'});return new File([blob],(name.replace(/[^\p{L}\p{N} ._-]/gu,'-').trim()||'ev7-song')+'.mp3',{type:'audio/mpeg'})}
+async function keepName(){const it=MEM.songs.get(shr.id),n=$('#shrName').value.trim();if(it&&n&&n!==it.name){it.name=n;await dbPut('songs',it);if(cur==='arch')renderArch()}}
+async function openShare(id){initAudio();const it=MEM.songs.get(id);if(!it)return;const tok=++shr.tok;shr.id=id;shr.frames=null;
+ $('#shrName').value=it.name;$('#shrTxt').value=it.txt||'Gemacht mit EV7 Musikstudio';$('#shrGo').disabled=$('#shrSave').disabled=true;$('#shr').hidden=false;
+ if(LOGO.complete)drawCover();else LOGO.onload=drawCover;const st=$('#shrStat');st.textContent='MP3 wird erstellt …';
+ try{const buf=await ac.decodeAudioData(await it.blob.arrayBuffer());const fr=await toMp3(buf,p=>{if(tok===shr.tok)st.textContent=`MP3 wird erstellt … ${Math.round(p*100)} %`},tok);if(!fr)return;
+  shr.frames=fr;const kb=fr.reduce((a,f)=>a+f.length,0)/1024;st.textContent=`Fertig · ${(kb/1024).toFixed(1)} MB · ${Math.round(buf.duration)} s`;$('#shrGo').disabled=$('#shrSave').disabled=false}
+ catch(e){if(tok===shr.tok)st.textContent=e&&e.message?e.message:'MP3 konnte nicht erstellt werden'}}
+$('#shrName').oninput=drawCover;
+$('#shrGo').onclick=async()=>{if(!shr.frames)return;const f=mp3File(),txt=$('#shrTxt').value.trim();const it=MEM.songs.get(shr.id);if(it){it.txt=txt}keepName();
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:$('#shrName').value.trim(),text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+ dl(f,f.name);toast('Teilen geht hier nicht – MP3 wurde gespeichert')};
+$('#shrSave').onclick=()=>{if(!shr.frames)return;const f=mp3File(),it=MEM.songs.get(shr.id);if(it)it.txt=$('#shrTxt').value.trim();keepName();dl(f,f.name)};
+function dl(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('#shrClose').onclick=()=>{shr.tok++;$('#shr').hidden=true;keepName()};
 
 $$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',+x.dataset.bars===S.bars));
 $('#latR').value=S.lat??60;$('#latV').textContent=(S.lat??'auto')+(S.lat!=null?' ms':'');

@@ -11,6 +11,7 @@ Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große P
 - FX-Pad (Oszillograph) für Filter sowie Hall und Echo, dazu Lo-Fi und Wobble
 - Loop-Aufnahme über Mikro oder Klinke (Headset, Line-In, USB-Interface): 1, 2 oder 4 Takte, mit Vorzählen, taktgenau
 - Song-Mitschnitt des Gesamtsignals
+- Songs als MP3 teilen: Songname und kleiner Text änderbar, landen als ID3-Titel und -Kommentar in der Datei. Das Cover zeigt das EV7-Logo mit dem Songnamen. Der MP3-Encoder (lamejs) wird beim ersten Teilen aus dem CDN geladen und danach offline zwischengespeichert.
 - Archiv in IndexedDB: Loops und Songs anhören, umbenennen, als WAV speichern, zurück in eine Loop-Spur laden
 - Geführter Modus mit Bedienhinweisen
 - Offline-fähig über einen Service Worker, installierbar als App
