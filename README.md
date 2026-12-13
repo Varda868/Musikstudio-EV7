@@ -33,5 +33,5 @@ Ohne https funktionieren Mikrofon, Installation und Offline-Betrieb nicht. Eine 
 ## Hinweise
 
 - Gespeicherte Loops, Songs und eigene Klänge liegen nur im Browser des jeweiligen Geräts.
-- Ändert man das Tempo nach einer Aufnahme, ändert sich auch die Tonhöhe des Loops, wie bei einem Tonband.
+- „Tonhöhe halten“ (Aufnahme-Tab): Loops werden bei Tempo-Änderungen per WSOLA-Time-Stretch umgerechnet, die Tonhöhe bleibt. Ausgeschaltet gibt es den Tonband-Effekt.
 - Klingt eine Aufnahme versetzt, im Aufnahme-Tab unter „Profi: Latenz-Ausgleich“ nachjustieren.
