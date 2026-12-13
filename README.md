@@ -9,6 +9,7 @@ Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große P
 - Drum-Kits: Akustik (Jazz, DnB), Boom Bap (Pop, Lofi, Lofi Hip Hop), Drumcomputer (Reggaeton, Acid Trance) oder Synth, pro Drum-Spur im Klang-Fenster wählbar
 - Ein- und Ausgang getrennt wählbar, z. B. Aufnahme per Klinke und Wiedergabe über Bluetooth. Die Ausgabewahl geht nur, wo der Browser sie unterstützt (setSinkId).
 - „Meine Klänge“: jede Aufnahme oder geladene Datei wird ein benannter Klang, auf jeder Spur nutzbar, per langem Druck umbenennen oder löschen. Welcher Klang, welches Kit und welches Instrument auf einer Spur liegt, gilt pro Stil. Kits und Instrumente lassen sich per langem Druck aus der Auswahl löschen (ausblenden) und wiederherstellen.
+- Einstellungen hinter dem EV7-Logo oben links: Eingang/Ausgabe, Pegel, Mithören, Latenz, Tonhöhe halten, ausgeblendete Presets, Anleitung, Klangquellen
 - Rückgängig-Taste (gelber Pfeil, auch Strg+Z) mit bis zu 60 Schritten für Beat, Stil, Tempo, Mixer, FX und Klang-Einstellungen
 - Step-Sequencer mit 16 Schritten für Kick, Snare, HiHat, Clap, Bass, Keys und Acid, dazu Akkordfolgen
 - Klang-Fenster pro Spur: eigenen Klang aufnehmen, Audio-Datei laden, Klang-Knete (Tonhöhe, Länge, Farbe), Spurnamen ändern
@@ -40,4 +41,4 @@ Ohne https funktionieren Mikrofon, Installation und Offline-Betrieb nicht. Eine 
 
 - Gespeicherte Loops, Songs und eigene Klänge liegen nur im Browser des jeweiligen Geräts.
 - „Tonhöhe halten“ (Aufnahme-Tab): Loops werden bei Tempo-Änderungen per WSOLA-Time-Stretch umgerechnet, die Tonhöhe bleibt. Ausgeschaltet gibt es den Tonband-Effekt.
-- Klingt eine Aufnahme versetzt, im Aufnahme-Tab unter „Profi: Latenz-Ausgleich“ nachjustieren.
+- Klingt eine Aufnahme versetzt, in den Einstellungen (EV7-Logo) die Latenz nachjustieren.
