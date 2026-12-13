@@ -1,5 +1,7 @@
 # EV7 Musikstudio
 
+**App öffnen:** https://varda868.github.io/Musikstudio-EV7/ (Groß- und Kleinschreibung beachten)
+
 Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große PC-Erfahrung. Im Look einer DDR-Heimstudio-Anlage.
 
 ## Funktionen
