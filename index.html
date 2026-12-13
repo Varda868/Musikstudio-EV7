@@ -102,12 +102,12 @@ header{position:sticky;top:0;z-index:10;background:var(--ink);border-top:calc(en
 main{max-width:1100px;margin:0 auto;padding:16px 14px calc(110px + env(safe-area-inset-bottom))}
 .pane{display:none}.pane.on{display:block}
 .styles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
-.sty{flex:0 0 140px;scroll-snap-align:start;text-align:left;min-height:104px;padding:0;display:flex;flex-direction:column;justify-content:flex-end;text-transform:none;letter-spacing:0;background:var(--c);color:#fff;box-shadow:5px 5px 0 var(--ink)}
+.sty{flex:0 0 auto;scroll-snap-align:start;text-align:left;min-height:54px;padding:0 4px 0 0;display:flex;flex-direction:column;justify-content:flex-end;text-transform:none;letter-spacing:0;background:var(--c);color:#fff;box-shadow:5px 5px 0 var(--ink)}
 .sty i{display:none}
-.sty span{padding:8px 10px 0}
-.sty b{display:block;font:400 22px/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:2px 2px 0 var(--ink)}
-.sty small{display:block;padding:4px 10px 10px;font:600 13px/1.25 Barlow,sans-serif;color:#fff}
-.sty.on{outline:5px solid #fff;outline-offset:-9px;box-shadow:5px 5px 0 var(--sun)}
+.sty span{padding:7px 10px 0}
+.sty b{display:block;white-space:nowrap;font:400 17px/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:.03em;text-shadow:2px 2px 0 var(--ink)}
+.sty small{display:block;padding:3px 10px 7px;font:600 12px/1.1 Barlow,sans-serif;color:#fff}
+.sty.on{outline:4px solid #fff;outline-offset:-7px;box-shadow:5px 5px 0 var(--sun)}
 .sty.on small{color:#fff}
 .rack{background:var(--ink);border:4px solid var(--ink);padding:10px 10px 6px;box-shadow:6px 6px 0 var(--red)}
 .gr{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
@@ -260,7 +260,7 @@ details{margin-top:14px;color:#fff}summary{cursor:pointer;font:600 17px "Barlow 
  #p-beat{grid-column:1;grid-row:1/span 30}
  .pane.on:not(#p-beat){grid-column:2}
  .hd,.disp{max-width:1640px}
- .styles{flex-wrap:nowrap;overflow:visible}.sty{flex:1 1 0;min-width:0;min-height:96px}.sty b{font-size:19px}
+ .styles{flex-wrap:nowrap;overflow:visible}.sty{flex:1 1 0;min-width:0;min-height:54px}.sty b{font-size:17px}
  #halfSel{display:none!important}
  .strips{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
  .fad{height:200px}
@@ -860,7 +860,7 @@ const narrow=()=>innerWidth<700;let cols=[],cur='beat',lastNow=-1;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200)}
 function ask(text,val,del){return new Promise(res=>{const d=$('#dlg'),i=$('#dlgI');$('#dlgT').textContent=text;i.hidden=val==null;i.value=val||'';$('#dlgDel').hidden=!del;d.hidden=false;if(val!=null)setTimeout(()=>i.focus(),60);
  const done=r=>{d.hidden=true;$('#dlgOk').onclick=$('#dlgNo').onclick=$('#dlgDel').onclick=null;res(r)};$('#dlgDel').onclick=()=>done('__del__');$('#dlgOk').onclick=()=>done(val==null?true:(i.value.trim()||null));$('#dlgNo').onclick=()=>done(null)})}
-function renderStyles(){$('#styles').innerHTML=ORDER.map(k=>{const s=STY[k];return`<button class="sty${k===S.style?' on':''}" data-k="${k}" style="--c:${s.col}"><span><i></i><b>${s.name}</b></span><small>${s.sub} · ${s.bpm} BPM</small></button>`}).join('');
+function renderStyles(){$('#styles').innerHTML=ORDER.map(k=>{const s=STY[k];return`<button class="sty${k===S.style?' on':''}" data-k="${k}" title="${esc(s.sub)}" style="--c:${s.col}"><span><i></i><b>${s.name}</b></span><small>${s.bpm} BPM</small></button>`}).join('');
  $('#stylab').textContent=STY[S.style].name;$('#bpmV').textContent=S.bpm;
  $('#bars').innerHTML=STY[S.style].prog.map(c=>`<span>${c.n}</span>`).join('')}
 function renderGrid(){const nw=narrow(),from=nw?S.half*8:0,n=nw?8:16;$('#halfSel').style.display=nw?'':'none';$$('#halfSel button').forEach(b=>b.classList.toggle('on',+b.dataset.h===S.half));
