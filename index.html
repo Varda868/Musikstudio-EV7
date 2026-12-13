@@ -290,7 +290,7 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
   <p class="hint">„Nur Synth“ spielt alle Stile mit den eingebauten Synth-Klängen, ohne Sample-Dateien. Deine eigenen Klänge funktionieren in beiden Modi.</p>
  </div>
  <div class="card"><h3>Klänge und Hilfe</h3>
-  <div class="row"><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><button id="inst2" hidden>App installieren</button></div>
+  <div class="row"><button id="dockTgl">Schnellleiste anzeigen</button><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><button id="inst2" hidden>App installieren</button></div>
  </div>
  <div class="card" style="box-shadow:6px 6px 0 var(--ink);border-color:var(--red)"><h3>Alles zurücksetzen</h3>
   <p class="hint">Setzt alle Stile, Beats, Mixer, Effekte, Kit- und Instrumentwahl, Spurnamen und Klang-Knete auf den Anfangszustand zurück – mit den reinen Synth-Klängen. Meine Klänge, Loops und Songs im Archiv bleiben erhalten, sind aber keiner Spur mehr zugeordnet.</p>
@@ -298,6 +298,29 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
  </div>
  <div class="card"><h3>Über EV7</h3><p class="hint">Klänge: Rhodes-Samples aus „jRhodes3d“ von Jeff Learman, CC BY 4.0 – github.com/sfzinstruments/jlearman.jRhodes3d · Piano und Clavinet aus der Versilian Community Sample Library (VCSL), CC0 · Kosmos-Orgel und -Fläche aus „Caveman Cosmonaut“ von Karoryfer Samples (Unitra B-11), CC0 · Drum-Kits aus dem Stargate Sample Pack (Karoryfer, Fugue State Audio, microlag), CC0 · alle anderen Klänge werden live im Browser erzeugt.</p><p class="hint">Alle Loops, Songs und Klänge liegen nur in diesem Browser auf diesem Gerät.</p></div>
 </div></div>
+<style>
+#dock{position:fixed;z-index:22;width:min(320px,92vw);background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--red);touch-action:none}
+#dock .dh{display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;padding:4px 6px;cursor:grab;user-select:none}
+#dock .dh b{flex:1;font:400 16px Anton,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#dock .dh b::before{content:"⠿ ";color:#888}
+#dock .dh button{min-height:30px;min-width:34px;padding:0 6px;font-size:15px;box-shadow:none;border-width:2px}
+#dock .db{padding:8px}
+#dock .dm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#dock .dm button{min-height:34px;padding:0;font-size:13px;letter-spacing:0;background:var(--c);color:#fff;border-width:2px;box-shadow:none;text-shadow:1px 1px 0 #000}
+#dock .dm button.m{background:#333;color:#888;text-decoration:line-through;text-shadow:none}
+#dock .dv{display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:8px;align-items:center;margin:6px 0;font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase}
+#dock .df{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#dock .df button{min-height:40px;padding:0 4px;font-size:14px;box-shadow:3px 3px 0 var(--teal)}
+#dock.min{width:auto}#dock.min .db{display:none}
+#favs{position:fixed;inset:0;z-index:69;background:rgba(20,20,20,.7);display:grid;place-items:center;padding:16px}
+#favs[hidden]{display:none}
+#favs .box{background:#fff;border:4px solid var(--ink);padding:16px;width:min(440px,100%);box-shadow:8px 8px 0 var(--red)}
+</style>
+<div id="dock" hidden><div class="dh" id="dockH"><b>Schnellleiste</b><button id="dockFav" aria-label="Favoriten wählen">★</button><button id="dockMin" aria-label="Einklappen">–</button></div>
+ <div class="db"><div class="dm" id="dockM"></div>
+  <label class="dv">Gesamt<input type="range" id="dockVol" min="0" max="1" step=".01"><span id="dockVolV"></span></label>
+  <div class="df" id="dockF"></div></div></div>
+<div id="favs" hidden><div class="box"><div class="plate"><span>Favoriten</span><span>bis zu 6</span></div><div class="row" id="favList"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button id="favOk" class="on">Fertig</button></div></div></div>
 <div id="toast" class="vfd"></div>
 <style>
 #gm{position:fixed;inset:0;z-index:68;background:rgba(20,20,20,.7);display:grid;place-items:center;padding:16px}
@@ -312,7 +335,7 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
 <div id="gm" hidden><div class="box" role="dialog" aria-label="Anleitung wählen">
  <div class="plate"><span>Bedienhinweis</span><span>Anleitung wählen</span></div>
  <button class="opt big" id="gmB"><b>Auf geht's!</b><span>Nur die Basics – 5 Schritte: Stil, Play, Beat, Mischen, Aufnehmen.</span></button>
- <button class="opt" id="gmM"><b>Meisterklasse</b><span>Alle Funktionen – 20 Schritte: Tempo, Rückgängig, Würfeln, Klang-Fenster, FX, Klinke & Bluetooth, Loops, Songs, Teilen …</span></button>
+ <button class="opt" id="gmM"><b>Meisterklasse</b><span>Alle Funktionen – 21 Schritte: Tempo, Rückgängig, Würfeln, Klang-Fenster, FX, Klinke & Bluetooth, Loops, Songs, Teilen …</span></button>
  <div class="row" style="justify-content:flex-end"><button id="gmX">Abbrechen</button></div>
 </div></div>
 <div id="dlg" hidden><div class="box"><p id="dlgT" style="font-weight:600;margin-top:0"></p><input id="dlgI" maxlength="60"><div class="row"><button id="dlgDel" hidden style="margin-right:auto">Löschen</button><button id="dlgNo">Abbrechen</button><button id="dlgOk" style="background:var(--red);color:#fff">OK</button></div></div></div>
@@ -719,6 +742,7 @@ const G_MASTER=[
  {tab:'beat',el:'#play',t:'Play und Stopp',d:'Roter Knopf oben. Am PC geht auch die Leertaste.',ev:'play'},
  {tab:'beat',el:'.bpm',t:'Tempo',d:'Mit − und + das Tempo ändern, gedrückt halten geht schneller. Die grüne Anzeige darunter zeigt Takt und Akkord.',ev:null},
  {tab:'beat',el:'#grid',t:'Beat-Raster',d:'16 Schläge pro Spur. Antippen = an/aus. Auf dem Handy mit „Schläge 1–8 / 9–16“ umblättern.',ev:'step'},
+ {tab:'beat',el:'#dock',t:'Schnellleiste',d:'Die schwebende Leiste: oben am Balken festhalten und verschieben, „–“ klappt sie ein. Farbige Tasten schalten Spuren stumm, darunter Gesamtlautstärke und deine Favoriten – mit ★ wählst du bis zu 6 aus. Ausblenden geht in den Einstellungen.',ev:null},
  {tab:'beat',el:'#undo',t:'Rückgängig',d:'Der gelbe Pfeil oben macht den letzten Schritt rückgängig – beliebig oft hintereinander. Am PC geht auch Strg+Z.',ev:null},
  {tab:'beat',el:'#dice',t:'Würfeln und Original',d:'Würfeln ändert ein paar Schläge und Basstöne nach Zufall, das Grundgerüst bleibt. „Original“ setzt das Muster zurück.',ev:null},
  {tab:'beat',el:'#grid .tn',t:'Klang-Fenster',d:'Tipp auf einen Spurnamen: eigenen Klang aufnehmen, Datei laden, Name ändern, Klang kneten (Tonhöhe, Länge, Farbe), bei Drums das Kit und bei Keys das Instrument wählen.',ev:'snd'},
@@ -799,7 +823,7 @@ $('#fxb').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;mark();
 $('#crkR').onpointerdown=mark;
 $('#crkR').oninput=e=>{S.crk=+e.target.value;$('#crkV').textContent=Math.round(S.crk*100)+'%';if(!S.fx.lofi&&S.crk>0){S.fx.lofi=1;renderFx()}applyFx();save()};
 $('#mast').onpointerdown=mark;
-$('#mast').oninput=e=>{S.master=+e.target.value;$('#mastV').textContent=Math.round(S.master*100)+'%';applyFx();save()};
+$('#mast').oninput=e=>{S.master=+e.target.value;if($('#dockVol'))$('#dockVol').value=S.master;$('#mastV').textContent=Math.round(S.master*100)+'%';applyFx();save()};
 $('#micBtn').onclick=()=>enableMic();
 $('#inSel').onchange=e=>enableMic(e.target.value);
 $('#outSel').onchange=e=>setOut(e.target.value);
@@ -808,9 +832,10 @@ $('#inGain').oninput=e=>{const v=+e.target.value;$('#inGainV').textContent=Math.
 $('#monBtn').onclick=e=>{if(!mic.mon){toast('Erst Mikro einschalten');return}const on=!e.currentTarget.classList.contains('on');e.currentTarget.classList.toggle('on',on);mic.mon.gain.setTargetAtTime(on?1:0,ac.currentTime,.02)};
 $('#lenSel').onclick=e=>{const b=e.target.closest('[data-bars]');if(!b)return;S.bars=+b.dataset.bars;$$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',x===b));save()};
 $('#recbtn').onclick=()=>startRec();
-function openSet(){renderBase();$('#set').hidden=false;$('#set').scrollTop=0;if(mic.stream)listInputs()}
+function openSet(){renderBase();$('#dockTgl').classList.toggle('on',!!S.dock.on);$('#set').hidden=false;$('#set').scrollTop=0;if(mic.stream)listInputs()}
 $('#logoBtn').onclick=openSet;$('#toSet').onclick=openSet;$('#setX').onclick=()=>{$('#set').hidden=true};
 $('#setUnhide').onclick=()=>{mark();S.hideSrc=[];save();loadKits();loadInst(keysOf());toast('Alle Presets wieder da')};
+$('#dockTgl').onclick=()=>{S.dock.on=S.dock.on?0:1;save();renderDock();$('#dockTgl').classList.toggle('on',!!S.dock.on)};
 $('#setGuide').onclick=()=>{$('#set').hidden=true;$('#gm').hidden=false};
 $('#inst2').onclick=()=>$('#inst').click();
 function renderBase(){$$('#baseSel [data-base]').forEach(b=>b.classList.toggle('on',(+b.dataset.base===1)===!!S.synthOnly))}
@@ -926,9 +951,36 @@ $('#shrSave').onclick=()=>{if(!shr.frames)return;const f=mp3File(),it=MEM.songs.
 function dl(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('#shrClose').onclick=()=>{shr.tok++;$('#shr').hidden=true;keepName()};
 
+/* ---------- Schwebende Leiste ---------- */
+const FAV=[['play','Play'],['undo','Zurück'],['dice','Würfeln'],['orig','Original'],['rec','REC'],['song','Song-Aufn.'],['lofi','Lo-Fi'],['echo','Echo'],['hall','Hall'],['wob','Wobble'],['bpmUp','Tempo +'],['bpmDn','Tempo −']];
+S.dock=Object.assign({on:1,min:0,x:null,y:null,favs:['play','undo','dice','lofi','echo','hall']},S.dock||{});
+const MUTEIDS=[...TR.map(t=>({id:t.id,n:t.id==='hat'?'Hats':t.name,c:t.col})),{id:'vinyl',n:'Vinyl',c:'#8a8a8a'}];
+function renderDock(){const d=$('#dock');d.hidden=!S.dock.on;d.classList.toggle('min',!!S.dock.min);$('#dockMin').textContent=S.dock.min?'+':'–';
+ $('#dockM').innerHTML=MUTEIDS.map(m=>`<button data-dm="${m.id}" style="--c:${m.c}" aria-label="${m.n} stumm">${esc(m.n)}</button>`).join('');
+ $('#dockF').innerHTML=S.dock.favs.map(k=>{const f=FAV.find(x=>x[0]===k);return f?`<button data-df="${k}">${f[1]}</button>`:''}).join('');placeDock();dockState()}
+function dockState(){if(!S.dock.on)return;$$('#dockM [data-dm]').forEach(b=>b.classList.toggle('m',!!S.mute[b.dataset.dm]));
+ $$('#dockF [data-df]').forEach(b=>{const k=b.dataset.df;b.classList.toggle('on',k==='play'?playing:['lofi','echo','hall','wob'].includes(k)?!!S.fx[k]:k==='song'?song.on:k==='rec'?!!rec.state:false)});
+ const v=$('#dockVol');if(document.activeElement!==v){v.value=S.master;$('#dockVolV').textContent=Math.round(S.master*100)+'%'}}
+function placeDock(){const d=$('#dock');if(d.hidden)return;const w=d.offsetWidth||300,h=d.offsetHeight||200;let x=S.dock.x,y=S.dock.y;
+ if(x==null){x=innerWidth-w-14;y=innerHeight-h-110}x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));d.style.left=x+'px';d.style.top=y+'px'}
+$('#dockM').onclick=e=>{const b=e.target.closest('[data-dm]');if(!b)return;mark();const id=b.dataset.dm;S.mute[id]=!S.mute[id];initAudio();applyMix();save();dockState();if(cur==='mix')renderStrips()};
+$('#dockVol').onpointerdown=mark;$('#dockVol').oninput=e=>{S.master=+e.target.value;$('#dockVolV').textContent=Math.round(S.master*100)+'%';$('#mast').value=S.master;$('#mastV').textContent=$('#dockVolV').textContent;initAudio();applyFx();save()};
+$('#dockF').onclick=e=>{const b=e.target.closest('[data-df]');if(!b)return;const k=b.dataset.df;
+ if(k==='play')$('#play').click();else if(k==='undo')doUndo();else if(k==='dice')$('#dice').click();else if(k==='orig')$('#reset').click();else if(k==='rec')$('#recbtn').click();else if(k==='song')$('#songBtn').click();
+ else if(k==='bpmUp'||k==='bpmDn'){mark();bpmSet(S.bpm+(k==='bpmUp'?2:-2))}else{const fb=$(`#fxb [data-fx=${k}]`);if(fb)fb.click()}setTimeout(dockState,50)};
+$('#dockMin').onclick=()=>{S.dock.min=S.dock.min?0:1;save();renderDock()};
+$('#dockFav').onclick=()=>{renderFavs();$('#favs').hidden=false};
+function renderFavs(){$('#favList').innerHTML=FAV.map(([k,n])=>`<button data-fv="${k}" class="${S.dock.favs.includes(k)?'on':''}">${n}</button>`).join('')}
+$('#favList').onclick=e=>{const b=e.target.closest('[data-fv]');if(!b)return;const k=b.dataset.fv,f=S.dock.favs;if(f.includes(k))S.dock.favs=f.filter(x=>x!==k);else if(f.length<6)f.push(k);else{toast('Höchstens 6 Favoriten');return}save();renderFavs();renderDock()};
+$('#favOk').onclick=()=>{$('#favs').hidden=true};
+{let dr=null;const h=$('#dockH');h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=$('#dock').getBoundingClientRect();dr={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
+ h.addEventListener('pointermove',e=>{if(!dr)return;S.dock.x=e.clientX-dr.dx;S.dock.y=e.clientY-dr.dy;placeDock()});
+ const end=()=>{if(dr){dr=null;save()}};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
+addEventListener('resize',placeDock);setInterval(dockState,400);
+
 $$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',+x.dataset.bars===S.bars));
 $('#latR').value=S.lat??60;$('#latV').textContent=(S.lat??'auto')+(S.lat!=null?' ms':'');
-renderStyles();renderGrid();renderFx();renderSlots();updPlay();requestAnimationFrame(frame);dbAll('trk').then(async()=>{let n=0;S.sel=S.sel||{};for(const [k,it] of [...MEM.trk]){if(it.name)continue;n++;const parts=k.split('|'),key=parts.length>1?k:S.style+'|'+k,tr=TR.find(t=>t.id===key.split('|')[1]),st=STY[key.split('|')[0]];
+renderStyles();renderGrid();renderFx();renderSlots();updPlay();requestAnimationFrame(frame);renderDock();dbAll('trk').then(async()=>{let n=0;S.sel=S.sel||{};for(const [k,it] of [...MEM.trk]){if(it.name)continue;n++;const parts=k.split('|'),key=parts.length>1?k:S.style+'|'+k,tr=TR.find(t=>t.id===key.split('|')[1]),st=STY[key.split('|')[0]];
  const nid='s'+uid(),ni={id:nid,name:`${tr?tr.name:'Klang'}${st?' '+st.name:''}`,sr:it.sr,d:it.d,date:Date.now()+n};await dbPut('trk',ni);await dbDel('trk',k);if(!(S.ownOff||{})[key])S.sel[key]=nid}delete S.ownOff;save();renderGrid()});
 }
 </script>
