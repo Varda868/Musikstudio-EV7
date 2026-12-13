@@ -6,6 +6,8 @@
 <title>EV7 Musikstudio</title>
 <meta name="claude:search" content="EV7 Musikstudio ist ein Looper und Beat-Studio im Browser für Kinder und Jugendliche. Man wählt einen Stil wie Lofi, Jazz, Blues, Liquid DnB oder Acid, ändert den Beat im Step-Sequencer, mischt Spuren, spielt mit einem Effekt-Pad und nimmt Loops über Mikrofon oder Klinke auf. Retro-Siebdruck-Optik in Creme, Rot und Petrol mit Kuh-Maskottchen, ähnlich einer Groovebox oder Loop-Station.">
 <meta name="theme-color" content="#5b3a22">
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 /* DDR-Heimelektronik: Gehäuse beige, Holzleiste braun, Signal orange, Leuchtanzeige grün */
-:root{--bg:#d8cbab;--pan:#e9e0c9;--pan2:#cdbf9e;--line:#7d6b52;--ink:#2a2018;--mut:#5f5040;--red:#c9461d;--teal:#466f62;--sun:#e39a1e;--wood:#5b3a22;--vfd:#151a14;--glow:#9cf1c0;color-scheme:light}
+:root{--bg:#d8cbab;--pan:#e9e0c9;--pan2:#cdbf9e;--line:#7d6b52;--ink:#2a2018;--mut:#5f5040;--red:#c9461d;--teal:#466f62;--sun:#e39a1e;--wood:#5b3a22;--vfd:#151a14;--glow:#9cf1c0;color-scheme:light only}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg) repeating-linear-gradient(0deg,rgba(0,0,0,.018) 0 1px,transparent 1px 3px);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
 button,select,input{font:inherit;color:inherit}
@@ -236,8 +238,8 @@ nav button.on{transform:translateY(4px);box-shadow:inset 0 2px 3px rgba(0,0,0,.3
 #coach img{width:52px;height:52px;border:1px solid var(--ink);grid-row:span 2;mix-blend-mode:multiply}
 #coach b{font:700 19px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em}#coach p{margin:0;font:15px/1.4 "Courier Prime",monospace}
 #coach .row{grid-column:1/-1;justify-content:flex-end;margin-top:8px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-160%);z-index:60;padding:10px 16px;font-size:16px;max-width:92vw;transition:transform .3s}
-#toast.on{transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translate(-50%,-160%);z-index:60;padding:10px 16px;font-size:16px;max-width:92vw;transition:transform .3s,visibility .3s;visibility:hidden}
+#toast.on{transform:translate(-50%,0);visibility:visible}
 #dlg{position:fixed;inset:0;z-index:70;background:rgba(29,21,15,.6);display:grid;place-items:center;padding:20px}
 #dlg[hidden],#coach[hidden]{display:none}
 #dlg .box{background:#fbf5e6;border:1px solid var(--ink);padding:18px;width:min(420px,100%);box-shadow:6px 6px 0 rgba(0,0,0,.4)}
