@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EV7 Musikstudio</title>
-<meta name="claude:search" content="EV7 Musikstudio ist ein Looper und Beat-Studio im Browser für Kinder und Jugendliche. Man wählt einen Stil wie Pop, Reggaeton, Acid Trance, Lofi, Jazz, Liquid DnB oder Acid, ändert den Beat im Step-Sequencer, mischt Spuren, spielt mit einem Effekt-Pad und nimmt Loops über Mikrofon oder Klinke auf. Optik eines DDR-Disko-Plakats im Siebdruck-Look in Rot, Petrol, Schwarz und Weiß mit Kuh-Maskottchen, ähnlich einer Groovebox oder Loop-Station.">
+<meta name="claude:search" content="EV7 Musikstudio ist ein Looper und Beat-Studio im Browser für Kinder und Jugendliche. Man wählt einen Stil wie Pop, Reggaeton, Acid Trance, Lofi, Jazz oder Liquid DnB, ändert den Beat im Step-Sequencer, mischt Spuren, spielt mit einem Effekt-Pad und nimmt Loops über Mikrofon oder Klinke auf. Optik eines DDR-Disko-Plakats im Siebdruck-Look in Rot, Petrol, Schwarz und Weiß mit Kuh-Maskottchen, ähnlich einer Groovebox oder Loop-Station.">
 <meta name="theme-color" content="#141414">
 <meta name="color-scheme" content="light only">
 <meta name="darkreader-lock">
@@ -363,10 +363,6 @@ const STY={
   p:{kick:'x.........x.....',snare:'....X.......X...',hat:'x.x.x.xxx.x.x.xx',clap:'.......x.....x..',bass:'x.........x....x',keys:'x...............',acid:''},
   n:{bass:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7]},prog:[C(57,'Am9',0,3,7,10,14),C(53,'Fmaj9',0,4,7,11,14),C(48,'Cmaj9',0,4,7,11,14),C(55,'G6',0,4,7,9,14)],
   kit:{k0:160,k1:50,kd:.3,sf:2400},dk:'aku',bassT:'sub',bassLen:9,bassOct:-12,keysT:'cosmo',gate:15,vol:{kick:.85,snare:.75,hat:.35,clap:.2,bass:.85,keys:.5},fx:{hall:1,echo:1}},
- acid:{name:'Acid Techno',sub:'leicht, 303',bpm:128,sw:0,col:'#e2661c',
-  p:{kick:'x...x...x...x...',snare:'',hat:'..o...o...o...o.',clap:'....x.......x...',bass:'',keys:'',acid:'xxXx.xxXx.xXxxXx'},
-  n:{acid:[0,0,12,0,0,3,0,12,7,0,0,15,0,12,10,0]},sl:'..s....s...s....',prog:[C(45,'Am',0,3,7),C(45,'Am',0,3,7),C(45,'Am',0,3,7),C(43,'G',0,4,7)],
-  kit:{k0:140,k1:42,kd:.4},dk:'x0x',bassT:'sub',keysT:'pad',gate:2,vol:{kick:.9,hat:.4,clap:.5,acid:.6},fx:{echo:1}},
  trance:{name:'Acid Trance',sub:'hymnisch, 303 + Flächen',bpm:138,sw:0,col:'#b0236a',
   p:{kick:'x...x...x...x...',snare:'',hat:'xxoxxxoxxxoxxxox',clap:'....x.......x...',bass:'..x...x...x...x.',keys:'x...............',acid:'xxXx.xXxxXx.xxXx'},
   n:{acid:[0,0,12,0,0,3,7,0,0,12,0,10,0,7,3,0]},sl:'...s......s.....',prog:[C(45,'Am',0,3,7,10),C(41,'F',0,4,7,11),C(48,'C',0,4,7,11),C(43,'G',0,4,7,9)],
@@ -670,7 +666,7 @@ const G_BASIC=[
  {tab:'mix',el:'#strips',t:'Mischen',d:'Schieb die Regler rauf und runter. M schaltet eine Spur stumm, S lässt nur diese Spur spielen.',ev:'fader'},
  {tab:'rec',el:'#recbtn',t:'Nimm einen Loop auf',d:'Oben „Mikro einschalten“, dann den roten Knopf drücken. Nach 4 Klicks läuft die Aufnahme und spielt danach im Loop mit.',ev:'rec'}];
 const G_MASTER=[
- {tab:'beat',el:'#styles',t:'Stil wählen',d:'Acht Stile von Pop bis Acid Trance. Jeder bringt Tempo, Muster, Akkordfolge, Drum-Kit und Instrumente mit.',ev:'style'},
+ {tab:'beat',el:'#styles',t:'Stil wählen',d:'Sieben Stile von Pop bis Acid Trance. Jeder bringt Tempo, Muster, Akkordfolge, Drum-Kit und Instrumente mit.',ev:'style'},
  {tab:'beat',el:'#play',t:'Play und Stopp',d:'Roter Knopf oben. Am PC geht auch die Leertaste.',ev:'play'},
  {tab:'beat',el:'.bpm',t:'Tempo',d:'Mit − und + das Tempo ändern, gedrückt halten geht schneller. Die grüne Anzeige darunter zeigt Takt und Akkord.',ev:null},
  {tab:'beat',el:'#grid',t:'Beat-Raster',d:'16 Schläge pro Spur. Antippen = an/aus. Auf dem Handy mit „Schläge 1–8 / 9–16“ umblättern.',ev:'step'},
