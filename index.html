@@ -226,6 +226,7 @@ details{margin-top:14px}summary{cursor:pointer;font:600 16px "Barlow Condensed",
  <h2>Archiv</h2>
  <div class="row" id="archTabs" style="margin-bottom:12px"><button data-a="samples">Loops</button><button data-a="songs">Songs</button></div>
  <div id="archive"></div>
+ <p class="hint" style="border-top:1px solid var(--line);padding-top:10px;margin-top:18px">Klänge: Rhodes-Samples aus „jRhodes3d“ von Jeff Learman, CC BY 4.0 – github.com/sfzinstruments/jlearman.jRhodes3d · Piano und Clavinet aus der Versilian Community Sample Library (VCSL), CC0 · alle anderen Klänge werden live im Browser erzeugt.</p>
  <p class="hint">Karte antippen = kurz reinhören, nochmal = Stopp. Gespeichert in diesem Browser auf diesem Gerät. Wichtiges über „Speichern“ als WAV-Datei sichern.</p>
 </section>
 </main>
@@ -327,7 +328,7 @@ const STY={
  blues:{name:'Blues',sub:'Shuffle, Boogie',bpm:92,sw:.33,col:'#3b5aa3',
   p:{kick:'x.....x.x.......',snare:'....X.......X...',hat:'x.x.x.x.x.x.x.x.',clap:'',bass:'x.x.x.x.x.x.x.x.',keys:'..x...x...x...x.',acid:''},
   n:{bass:[0,0,4,0,7,0,9,0,10,0,9,0,7,0,4,0]},prog:[C(57,'A7',0,4,7,10),C(50,'D7',0,4,7,10),C(57,'A7',0,4,7,10),C(52,'E7',0,4,7,10)],
-  kit:{},bassT:'saw',bassLen:1.7,keysT:'organ',gate:1,vol:{kick:.75,snare:.65,hat:.4,bass:.75,keys:.5},fx:{}},
+  kit:{},bassT:'saw',bassLen:1.7,keysT:'piano',gate:2,vol:{kick:.75,snare:.65,hat:.4,bass:.75,keys:.5},fx:{}},
  lofi:{name:'Lofi',sub:'chillig, Vinyl',bpm:74,sw:.2,col:'#b07ac6',
   p:{kick:'x......x..x.....',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.xx',clap:'',bass:'x.......x..x....',keys:'x.......x.......',acid:''},
   n:{bass:[0,0,0,0,0,0,0,0,-5,0,0,-2,0,0,0,0]},prog:[C(53,'Fmaj9',0,4,7,11,14),C(52,'Em7',0,3,7,10,14),C(50,'Dm9',0,3,7,10,14),C(48,'Cmaj9',0,4,7,11,14)],
@@ -385,7 +386,7 @@ function initAudio(){
  CH.click.in.gain.value=.5;
  if(S.lat==null)S.lat=Math.min(300,Math.round(((ac.baseLatency||0)+(ac.outputLatency||0))*1000+25));
  $('#latR').value=S.lat;$('#latV').textContent=S.lat+' ms';
- applyMix();applyFx();TR.forEach(t=>applyColor(t.id));
+ applyMix();applyFx();TR.forEach(t=>applyColor(t.id));loadInst(STY[S.style].keysT);
 }
 const KN0={p:0,l:1,c:.5},kn=id=>S.kn[id]||KN0;
 function applyColor(id){if(!ac||!CH[id])return;const c=kn(id).c,t=ac.currentTime;CH[id].lp.frequency.setTargetAtTime(c<.5?300*Math.pow(2,c/.5*6):20000,t,.03);CH[id].hp.frequency.setTargetAtTime(c>.5?10*Math.pow(2,(c-.5)/.5*7.5):10,t,.03)}
@@ -418,6 +419,7 @@ const SND={
   if(T==='sub'){osc('sine',f,t,end+.3,g);const g2=ac.createGain();g2.gain.value=.12;g2.connect(g);osc('triangle',f*2,t,end+.3,g2)}
   else{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(T==='pluck'?1300:1700,t);lp.frequency.exponentialRampToValueAtTime(T==='pluck'?450:380,t+.18);lp.connect(g);osc(T==='pluck'?'triangle':'sawtooth',f,t,end+.3,lp)}},
  keys(t,v,o,st,ch,len,tr){const ns=voice(ch).map(x=>x+(tr||0)),T=st.keysT,vv=v*.3/Math.sqrt(ns.length),end=t+len,bus=ac.createGain();bus.connect(o);
+  if(INST[T]&&INST[T].ok){playInst(T,ns,t,vv*2.6,len,bus);return}
   if(T==='pad'){const lp=flt('lowpass',1400,0,bus);bus.gain.setValueAtTime(.0001,t);bus.gain.exponentialRampToValueAtTime(1,t+.35);bus.gain.setValueAtTime(1,end);bus.gain.exponentialRampToValueAtTime(.0001,end+.9);
    ns.forEach(m=>[-8,8].forEach(d=>{const g=ac.createGain();g.gain.value=vv*.45;g.connect(lp);osc('sawtooth',mtof(m),t,end+1,g).detune.value=d}));return}
   bus.gain.setValueAtTime(.0001,t);bus.gain.exponentialRampToValueAtTime(1,t+.008);let stopAt=end+.2,dst=bus;
@@ -433,6 +435,13 @@ const SND={
   s.connect(lp);lp.connect(g);g.connect(o);s.start(t);s.stop(t+len+.05)},
  click(t,hi){osc('sine',hi?1600:1100,t,t+.06,vca(t,.001,.9,.04,CH.click.in))}
 };
+const INST={rhodes:{p:'rh',n:[45,50,55,59,65,71,76],rel:.3},piano:{p:'pi',n:[45,51,57,63,69,75],rel:.35},clav:{p:'cl',n:[48,52,56,60,64,68,72],rel:.06,max:.3}};
+async function loadInst(k){const I=INST[k];if(!I||I.ok||I.busy||!ac)return;I.busy=true;I.b={};
+ try{await Promise.all(I.n.map(async n=>{const r=await fetch(`snd/${I.p}${n}.mp3`);if(!r.ok)throw 0;const b=await ac.decodeAudioData(await r.arrayBuffer()),d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;i=Math.max(0,i-40);
+  const o=ac.createBuffer(1,d.length-i,b.sampleRate);o.getChannelData(0).set(d.subarray(i));I.b[n]=o}));I.ok=true}catch(e){I.b=null}I.busy=false}
+function playInst(k,ns,t,g,len,out){const I=INST[k],dur=I.max?Math.min(len,I.max):len;
+ ns.forEach(m=>{const n=I.n.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a),s=ac.createBufferSource(),e=ac.createGain();s.buffer=I.b[n];s.playbackRate.value=Math.pow(2,(m-n)/12);
+  e.gain.setValueAtTime(g,t);e.gain.setValueAtTime(g,t+dur);e.gain.exponentialRampToValueAtTime(.0001,t+dur+I.rel);s.connect(e);e.connect(out);s.start(t);s.stop(t+dur+I.rel+.05)})}
 function bassNote(st,r,off){let m=r;while(m>40)m-=12;while(m<28)m+=12;return m+(st.bassOct&&m>=36?st.bassOct:0)+off}
 function trig(id,l,t,bar,val){const st=STY[S.style],ch=st.prog[bar%4],o=CH[id].in,vel=val===2?1:.78,sd=stepDur(),K=kn(id),pm=Math.pow(2,K.p/12),b=tsBuf(id);
  if(b){let semi=0;if(id==='bass')semi=bassNote(st,ch.r,S.notes.bass[l]||0)-bassNote(st,st.prog[0].r,0);else if(id==='keys')semi=ch.r-st.prog[0].r;else if(id==='acid')semi=ch.r+(S.notes.acid[l]||0)-st.prog[0].r;
@@ -644,7 +653,7 @@ function drawPad(){const[x,w,h]=fit(pad);x.fillStyle='#151a14';x.fillRect(0,0,w,
  const R=20,px=R+S.pad.x*(w-2*R),py=R+(1-S.pad.y)*(h-2*R);x.strokeStyle='rgba(255,160,90,.5)';x.lineWidth=1;x.beginPath();x.moveTo(px,0);x.lineTo(px,h);x.moveTo(0,py);x.lineTo(w,py);x.stroke();x.fillStyle='#ff8a4a';x.shadowColor='#ff8a4a';x.shadowBlur=14;x.beginPath();x.arc(px,py,14,0,7);x.fill();x.shadowBlur=0}
 
 /* ---------- Events ---------- */
-$('#styles').onclick=e=>{const b=e.target.closest('.sty');if(!b)return;initAudio();loadStyle(b.dataset.k);acidPrev=null;renderStyles();renderGrid();renderFx();applyMix();applyFx();save();coachEv('style');
+$('#styles').onclick=e=>{const b=e.target.closest('.sty');if(!b)return;initAudio();loadStyle(b.dataset.k);acidPrev=null;renderStyles();renderGrid();renderFx();applyMix();applyFx();save();coachEv('style');loadInst(STY[b.dataset.k].keysT);
  $$('#styles .sty').find(x=>x.dataset.k===b.dataset.k)?.scrollIntoView({inline:'nearest',block:'nearest',behavior:'smooth'})};
 $('#grid').onclick=e=>{const c=e.target.closest('.cell'),n=e.target.closest('.tn');
  if(c){const p=S.pat[c.dataset.t],s=+c.dataset.s;p[s]=p[s]?0:1;c.className=c.className.replace(/ (on|acc|open)/g,'')+(p[s]?' on':'');save();coachEv('step')}
