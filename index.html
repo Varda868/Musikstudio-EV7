@@ -417,8 +417,10 @@ const SND={
  bass(t,v,o,st,m,len){const f=mtof(m),T=st.bassT,end=t+len,g=ac.createGain();g.connect(o);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*.9,t+.006);
   if(T==='pluck')g.gain.exponentialRampToValueAtTime(.0001,t+Math.min(len,.55));else{g.gain.setTargetAtTime(v*.6,t+.02,.15);g.gain.setTargetAtTime(.0001,end,.03)}
-  if(T==='sub'){osc('sine',f,t,end+.3,g);const g2=ac.createGain();g2.gain.value=.12;g2.connect(g);osc('triangle',f*2,t,end+.3,g2)}
-  else{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(T==='pluck'?1300:1700,t);lp.frequency.exponentialRampToValueAtTime(T==='pluck'?450:380,t+.18);lp.connect(g);osc(T==='pluck'?'triangle':'sawtooth',f,t,end+.3,lp)}},
+  if(T==='sub'){osc('sine',f,t,end+.3,g);const g2=ac.createGain();g2.gain.value=.05;g2.connect(g);osc('triangle',f*2,t,end+.3,g2)}
+  else if(T==='pluck'){const lp=flt('lowpass',700,.5,g);lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(320,t+.25);osc('sine',f,t,end+.3,g);const g2=ac.createGain();g2.gain.value=.35;g2.connect(lp);osc('triangle',f,t,end+.3,g2)}
+  else{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;lp.frequency.setValueAtTime(800,t);lp.frequency.exponentialRampToValueAtTime(260,t+.2);lp.connect(g);
+   const g1=ac.createGain();g1.gain.value=.45;g1.connect(lp);osc('sawtooth',f,t,end+.3,g1);const g0=ac.createGain();g0.gain.value=.75;g0.connect(g);osc('sine',f,t,end+.3,g0)}},
  keys(t,v,o,st,ch,len,tr){const ns=voice(ch).map(x=>x+(tr||0)),T=st.keysT,vv=v*.3/Math.sqrt(ns.length),end=t+len,bus=ac.createGain();bus.connect(o);
   if(INST[T]&&INST[T].ok){playInst(T,ns,t,vv*(INST[T].cho?1.9:2.6),len,bus);return}
   if(T==='cosmo'){st={...st,keysT:'pad'};return SND.keys(t,v,o,st,ch,len,tr)}
