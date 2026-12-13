@@ -116,7 +116,7 @@
     async () => { await say('M schaltet eine Spur stumm. Bass kurz aus … und wieder an.'); await click('[data-m=bass]', 1400); await click('[data-m=bass]', 600); },
     async () => { await say('Effekte! Auf dem FX-Pad wischen: links dumpf, rechts hell, oben viel Raum.'); await tab('fx'); await drag('#pad', .95, .3, [[.25, .35], [.15, .7], [.6, .8], [.95, .4]]); },
     async () => { await say('Echo dazu – und schon klingt es nach Club.'); await click('#fxb [data-fx=echo]', 1600); },
-    async () => { await say('Auf dem Spielfeld spielen wir eine Melodie. Die Töne passen immer zur Tonart – nichts klingt schief.'); await tab('beat'); await click('#padInst [data-pi=keys]', 300);
+    async () => { await say('Extra: das Spielfeld (in den Einstellungen einschaltbar). Damit spielen wir eine Melodie – die Töne passen immer zur Tonart, nichts klingt schief.'); await tab('beat'); await click('#padInst [data-pi=keys]', 300);
       for (const i of [5, 7, 8, 7, 5, 4, 5]) { const b = document.querySelectorAll('#mpads [data-m]')[i]; if (!b) continue; await moveTo(b); ripple(); const r = b.getBoundingClientRect(); pe(b, 'pointerdown', r.left + 5, r.top + 5); await sleep(260); } },
     async () => { await say('Unter „Mikro“ nimmst du Loops über Mikro oder Klinke auf: Mikro einschalten, Länge wählen, REC.'); await tab('rec'); await point('#micBtn', 600); await point('#lenSel', 500); await point('#recbtn', 700); },
     async () => { await say('Jetzt halten wir den Song fest: „Song aufnehmen“ schneidet alles mit, was du hörst.'); await click('#songBtn', 300); await say('… die Kette läuft einmal durch …'); await sleep(Math.max(2000, 4 * 4 * 60 / A.S().bpm * 1000 * D.speed)); await click('#songBtn', 900); },

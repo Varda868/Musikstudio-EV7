@@ -150,10 +150,10 @@ main{max-width:1100px;margin:0 auto;padding:16px 14px calc(110px + env(safe-area
  <div class="rack"><div id="grid"></div>
  <p class="hint">Taste tippen = an/aus · lang drücken = betont (weißer Rahmen) · HiHat: 1× tippen = zu, 2× = offen (schraffiert), 3× = aus · Spurname tippen = Klang-Fenster</p></div>
  <p class="hint">Muster A–D: Antippen = bearbeiten. Ein neues Muster startet als Kopie des aktuellen. In der Song-Kette die Muster in der Reihenfolge antippen (+A, +B …), ein Tipp auf ein Kästchen in der Kette entfernt es. „Kette spielen“ = Song statt Schleife.</p>
- <h2>Spielfeld</h2>
+ <div id="spf" hidden><h2>Spielfeld</h2>
  <div class="row pbar" id="padInst"><button data-pi="keys">Keys</button><button data-pi="bass">Bass</button><button data-pi="acid">Acid</button></div>
  <div id="mpads" class="mpads"></div>
- <p class="hint">Die Töne passen immer zur Tonart des Stils – nichts klingt schief. Mit mehreren Fingern gleichzeitig spielbar.</p>
+ <p class="hint">Die Töne passen immer zur Tonart des Stils – nichts klingt schief. Mit mehreren Fingern gleichzeitig spielbar. Ausblenden: Einstellungen (EV7-Logo).</p></div>
 </section>
 
 <style>
@@ -319,7 +319,7 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
   <p class="hint">Klingt eine Aufnahme zu spät, Wert erhöhen, zu früh, verringern. Bei Bluetooth fast immer nötig.</p>
  </div>
  <div class="card"><h3>Klänge und Hilfe</h3>
-  <div class="row"><button id="dockTgl">Schnellleiste anzeigen</button><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><a class="demoLink" href="?demo">Demo ansehen</a><button id="inst2" hidden>App installieren</button></div>
+  <div class="row"><button id="dockTgl">Schnellleiste anzeigen</button><button id="spfTgl">Spielfeld anzeigen</button><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><a class="demoLink" href="?demo">Demo ansehen</a><button id="inst2" hidden>App installieren</button></div>
  </div>
  <div class="card"><h3>Sichern und Umziehen</h3>
   <p class="hint">Eine Datei mit allem: Loops, Songs, Meine Klänge, Beats und Einstellungen. Zum Aufheben oder zum Mitnehmen auf ein anderes Handy oder einen PC.</p>
@@ -493,6 +493,7 @@ const parse=s=>Array.from({length:16},(_,i)=>({x:1,X:2,o:3})[(s||'')[i]]||0);
 let S={style:'pop',bpm:100,pat:{},notes:{},vol:{},mute:{},solo:{},half:0,bars:2,lat:null,master:.85,pad:{x:1,y:.3},arch:'samples',keepPitch:1,dkit:{},kn:{},tname:{},fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}};
 const DEMO=/[?&]demo\b/.test(location.search);
 if(!DEMO)try{const j=JSON.parse(localStorage.getItem('ev7')||'null');if(j&&j.pat&&j.pat.kick)S=Object.assign(S,j)}catch(e){}
+if(DEMO)S.spf=1;
 const save=()=>{if(DEMO)return;try{localStorage.setItem('ev7',JSON.stringify(S))}catch(e){}};
 const UNDO=[],snap=()=>JSON.stringify({style:S.style,bpm:S.bpm,pat:S.pat,notes:S.notes,vol:S.vol,mute:S.mute,solo:S.solo,fx:S.fx,pad:S.pad,master:S.master,crk:S.crk,kn:S.kn,tname:S.tname,kinst:S.kinst,hideSrc:S.hideSrc,dkit:S.dkit,keepPitch:S.keepPitch,sel:S.sel,bank:S.bank,pcur:S.pcur,chain:S.chain,chainOn:S.chainOn});
 function mark(){const j=snap();if(UNDO[UNDO.length-1]!==j){UNDO.push(j);if(UNDO.length>60)UNDO.shift()}const u=document.getElementById('undo');if(u)u.disabled=false}
@@ -972,7 +973,7 @@ function bpmSet(v){S.bpm=Math.max(60,Math.min(180,v));$('#bpmV').textContent=S.b
 [['#bpmDn',-1],['#bpmUp',1]].forEach(([s,d])=>{const b=$(s);let iv,to;const end=()=>{clearTimeout(to);clearInterval(iv)};
  b.addEventListener('pointerdown',()=>{mark();bpmSet(S.bpm+d);to=setTimeout(()=>iv=setInterval(()=>bpmSet(S.bpm+d),70),400)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,end))});
 $('#help').onclick=()=>{$('#gm').hidden=false};
-$('#gmB').onclick=()=>{$('#gm').hidden=true;GUIDE=G_BASIC;gi=0;showCoach()};$('#gmM').onclick=()=>{$('#gm').hidden=true;GUIDE=G_MASTER;gi=0;showCoach()};$('#gmX').onclick=()=>{$('#gm').hidden=true};$('#gm').onclick=e=>{if(e.target.id==='gm')$('#gm').hidden=true};
+$('#gmB').onclick=()=>{$('#gm').hidden=true;GUIDE=G_BASIC;gi=0;showCoach()};$('#gmM').onclick=()=>{$('#gm').hidden=true;GUIDE=G_MASTER.filter(g=>g.el!=='#mpads'||S.spf);gi=0;showCoach()};$('#gmX').onclick=()=>{$('#gm').hidden=true};$('#gm').onclick=e=>{if(e.target.id==='gm')$('#gm').hidden=true};
 $('#coNext').onclick=()=>{gi++;showCoach()};$('#coSkip').onclick=coachEnd;
 $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $('#strips').addEventListener('pointerdown',e=>{const f=e.target.closest('.fad');if(!f)return;mark();try{f.setPointerCapture(e.pointerId)}catch(er){}const mv=ev=>{const r=f.getBoundingClientRect();const nv=Math.max(0,Math.min(1,1-(ev.clientY-r.top)/r.height));if(f.dataset.id==='vinyl'){S.crk=nv;if(!S.fx.lofi&&nv>0){S.fx.lofi=1;renderFx();f.closest('.strip').classList.remove('dim')}renderFx();applyFx()}else S.vol[f.dataset.id]=nv;paintFad(f);applyMix()};
@@ -995,9 +996,11 @@ $('#inGain').oninput=e=>{const v=+e.target.value;$('#inGainV').textContent=Math.
 $('#monBtn').onclick=e=>{if(!mic.mon){toast('Erst Mikro einschalten');return}const on=!e.currentTarget.classList.contains('on');e.currentTarget.classList.toggle('on',on);mic.mon.gain.setTargetAtTime(on?1:0,ac.currentTime,.02)};
 $('#lenSel').onclick=e=>{const b=e.target.closest('[data-bars]');if(!b)return;S.bars=+b.dataset.bars;$$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',x===b));save()};
 $('#recbtn').onclick=()=>startRec();
-function openSet(){$('#dockTgl').classList.toggle('on',!!S.dock.on);$('#set').hidden=false;$('#set').scrollTop=0;if(mic.stream)listInputs()}
+function openSet(){$('#dockTgl').classList.toggle('on',!!S.dock.on);$('#spfTgl').classList.toggle('on',!!S.spf);$('#set').hidden=false;$('#set').scrollTop=0;if(mic.stream)listInputs()}
 $('#logoBtn').onclick=openSet;$('#toSet').onclick=openSet;$('#setX').onclick=()=>{$('#set').hidden=true};
 $('#setUnhide').onclick=()=>{mark();S.hideSrc=[];save();loadKits();loadInst(keysOf());toast('Alle Presets wieder da')};
+const spfShow=()=>{$('#spf').hidden=!S.spf};spfShow();
+$('#spfTgl').onclick=()=>{S.spf=S.spf?0:1;save();spfShow();$('#spfTgl').classList.toggle('on',!!S.spf);toast(S.spf?'Spielfeld unter dem Beat-Raster':'Spielfeld ausgeblendet')};
 $('#dockTgl').onclick=()=>{S.dock.on=S.dock.on?0:1;save();renderDock();$('#dockTgl').classList.toggle('on',!!S.dock.on)};
 $('#setGuide').onclick=()=>{$('#set').hidden=true;$('#gm').hidden=false};
 $('#inst2').onclick=()=>$('#inst').click();
