@@ -235,6 +235,19 @@ details{margin-top:14px;color:#fff}summary{cursor:pointer;font:600 17px "Barlow 
 </main>
 
 <style>
+@media(min-width:1200px){
+ main{max-width:1640px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:0 30px;align-items:start}
+ #p-beat{grid-column:1;grid-row:1/span 30}
+ .pane.on:not(#p-beat){grid-column:2}
+ .hd,.disp{max-width:1640px}
+ .styles{flex-wrap:nowrap;overflow:visible}.sty{flex:1 1 0;min-width:0;min-height:96px}.sty b{font-size:19px}
+ #halfSel{display:none!important}
+ .strips{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
+ .fad{height:200px}
+ nav{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(1640px,100%)}
+ nav button{min-height:46px!important;flex-direction:row!important;gap:10px!important;font-size:17px!important}
+ #pad{max-height:46vh}
+}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);border-top:6px solid var(--red);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 8px calc(10px + env(safe-area-inset-bottom));gap:6px}
 nav button{min-height:54px;padding:0 2px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:3px 3px 0 var(--teal)}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}
@@ -727,7 +740,8 @@ function drawWave(cv,buf,col){const w=cv.clientWidth||200,h=40,dpr=devicePixelRa
  const d=buf.getChannelData(0),st=Math.max(1,Math.floor(d.length/w));x.fillStyle=col;for(let i=0;i<w;i++){let m=0;for(let k=i*st;k<(i+1)*st&&k<d.length;k+=8)m=Math.max(m,Math.abs(d[k]));x.fillRect(i,h/2-m*h/2,1,Math.max(1,m*h))}}
 function renderFx(){const F=[['echo','Echo'],['hall','Hall'],['lofi','Lo-Fi'],['wob','Wobble'],['snap','Pad springt zurück']];
  $('#fxb').innerHTML=F.map(([k,n])=>`<button data-fx="${k}" class="${S.fx[k]?'on':''}">${n}</button>`).join('');$('#mast').value=S.master;$('#mastV').textContent=Math.round(S.master*100)+'%';$('#crkR').value=S.crk??.5;$('#crkV').textContent=Math.round((S.crk??.5)*100)+'%'}
-function tab(n){cur=n;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));
+const wide=()=>innerWidth>=1200;
+function tab(n){cur=n;const w=wide(),right=w&&n==='beat'?'mix':n;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+n||p.id==='p-'+right||(w&&p.id==='p-beat')));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n||(w&&b.dataset.tab===right)));if(w&&right==='mix')renderStrips();
  if(n==='arch')renderArch();if(n==='rec')renderSlots();if(n==='mix')renderStrips();window.scrollTo(0,0)}
 
 /* ---------- Anleitung ---------- */
@@ -777,7 +791,7 @@ function frame(){requestAnimationFrame(frame);if(!ac)return;
   else if(rec.state==='rec'){const left=Math.max(0,rec.t0+rec.bars*bd-now);s=`● Aufnahme · noch ${left.toFixed(1)} s`}else s='Wird verarbeitet …';$('#recStat').textContent=s}
  {const[x,w,h]=fit(viz);x.clearRect(0,0,w,h);M.an.getByteFrequencyData(fd);const n=Math.max(16,Math.floor(w/9)),bw=w/n;
   x.shadowColor='rgba(156,241,192,.8)';x.shadowBlur=6;for(let i=0;i<n;i++){const v=fd[Math.floor(Math.pow(i/n,1.6)*180)]/255;const segs=Math.round(v*8);for(let k=0;k<segs;k++){x.fillStyle=k>=7?'#ff8a4a':k>=5?'#e3c25a':'#9cf1c0';x.fillRect(i*bw+1,h-(k+1)*h/8+1,bw-3,h/8-2)}}x.shadowBlur=0;}
- if(cur==='mix')$$('.fad').forEach(f=>{const c=CH[f.dataset.id];if(!c)return;c.an.getFloatTimeDomainData(td);let r=0;for(let i=0;i<td.length;i++)r+=td[i]*td[i];r=Math.sqrt(r/td.length);
+ if(cur==='mix'||(cur==='beat'&&wide()))$$('.fad').forEach(f=>{const c=CH[f.dataset.id];if(!c)return;c.an.getFloatTimeDomainData(td);let r=0;for(let i=0;i<td.length;i++)r+=td[i]*td[i];r=Math.sqrt(r/td.length);
   f.querySelector('.lvl').style.height=Math.max(0,Math.min(1,(20*Math.log10(r+1e-6)+50)/50))*100+'%'});
  if((cur==='rec'||!$('#set').hidden)&&mic.an){mic.an.getFloatTimeDomainData(td);let p=0;for(let i=0;i<td.length;i++)p=Math.max(p,Math.abs(td[i]));const w=Math.min(100,Math.max(0,(20*Math.log10(p+1e-6)+48)/48*100))+'%';$('#inMeter').style.width=w;$('#inMeter2').style.width=w}
  if(cur==='fx')drawPad();
@@ -859,7 +873,7 @@ function go(guide){initAudio();$('#splash').classList.add('hide');setTimeout(()=
 $('#goGuide').onclick=()=>go(true);$('#goFree').onclick=()=>go(false);
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').hidden=false;$('#inst2').hidden=false});
 $('#inst').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#inst').hidden=true};
-let wN=narrow();addEventListener('resize',()=>{if(narrow()!==wN){wN=narrow();renderGrid()}});
+let wN=narrow(),wW=innerWidth>=1200;addEventListener('resize',()=>{if(narrow()!==wN){wN=narrow();renderGrid()}if((innerWidth>=1200)!==wW){wW=innerWidth>=1200;tab(cur)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume()});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
@@ -954,6 +968,7 @@ $('#shrClose').onclick=()=>{shr.tok++;$('#shr').hidden=true;keepName()};
 /* ---------- Schwebende Leiste ---------- */
 const FAV=[['play','Play'],['undo','Zurück'],['dice','Würfeln'],['orig','Original'],['rec','REC'],['song','Song-Aufn.'],['lofi','Lo-Fi'],['echo','Echo'],['hall','Hall'],['wob','Wobble'],['bpmUp','Tempo +'],['bpmDn','Tempo −']];
 S.dock=Object.assign({on:1,min:0,x:null,y:null,favs:['play','undo','dice','lofi','echo','hall']},S.dock||{});
+if(S.dock.x==null&&!S.dock.pcInit&&innerWidth>=1200){S.dock.min=1;S.dock.pcInit=1}
 const MUTEIDS=[...TR.map(t=>({id:t.id,n:t.id==='hat'?'Hats':t.name,c:t.col})),{id:'vinyl',n:'Vinyl',c:'#8a8a8a'}];
 function renderDock(){const d=$('#dock');d.hidden=!S.dock.on;d.classList.toggle('min',!!S.dock.min);$('#dockMin').textContent=S.dock.min?'+':'–';
  $('#dockM').innerHTML=MUTEIDS.map(m=>`<button data-dm="${m.id}" style="--c:${m.c}" aria-label="${m.n} stumm">${esc(m.n)}</button>`).join('');
@@ -980,7 +995,7 @@ addEventListener('resize',placeDock);setInterval(dockState,400);
 
 $$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',+x.dataset.bars===S.bars));
 $('#latR').value=S.lat??60;$('#latV').textContent=(S.lat??'auto')+(S.lat!=null?' ms':'');
-renderStyles();renderGrid();renderFx();renderSlots();updPlay();requestAnimationFrame(frame);renderDock();dbAll('trk').then(async()=>{let n=0;S.sel=S.sel||{};for(const [k,it] of [...MEM.trk]){if(it.name)continue;n++;const parts=k.split('|'),key=parts.length>1?k:S.style+'|'+k,tr=TR.find(t=>t.id===key.split('|')[1]),st=STY[key.split('|')[0]];
+renderStyles();renderGrid();renderFx();renderSlots();updPlay();requestAnimationFrame(frame);renderDock();if(wide())tab('beat');dbAll('trk').then(async()=>{let n=0;S.sel=S.sel||{};for(const [k,it] of [...MEM.trk]){if(it.name)continue;n++;const parts=k.split('|'),key=parts.length>1?k:S.style+'|'+k,tr=TR.find(t=>t.id===key.split('|')[1]),st=STY[key.split('|')[0]];
  const nid='s'+uid(),ni={id:nid,name:`${tr?tr.name:'Klang'}${st?' '+st.name:''}`,sr:it.sr,d:it.d,date:Date.now()+n};await dbPut('trk',ni);await dbDel('trk',k);if(!(S.ownOff||{})[key])S.sel[key]=nid}delete S.ownOff;save();renderGrid()});
 }
 </script>
