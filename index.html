@@ -283,8 +283,16 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
   <p class="hint">Klingt eine Aufnahme zu spät, Wert erhöhen, zu früh, verringern. Bei Bluetooth fast immer nötig.</p>
   <div class="row"><button id="kpBtn">Tonhöhe halten</button><span class="hint" style="margin:0">an: Loops bleiben bei Tempo-Änderung gleich hoch · aus: Tonband-Effekt</span></div>
  </div>
+ <div class="card"><h3>Klang-Basis</h3>
+  <div class="row" id="baseSel"><button data-base="0">Samples: Piano, Rhodes, Kits</button><button data-base="1">Nur Synth wie am Anfang</button></div>
+  <p class="hint">„Nur Synth“ spielt alle Stile mit den eingebauten Synth-Klängen, ohne Sample-Dateien. Deine eigenen Klänge funktionieren in beiden Modi.</p>
+ </div>
  <div class="card"><h3>Klänge und Hilfe</h3>
   <div class="row"><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><button id="inst2" hidden>App installieren</button></div>
+ </div>
+ <div class="card" style="box-shadow:6px 6px 0 var(--ink);border-color:var(--red)"><h3>Alles zurücksetzen</h3>
+  <p class="hint">Setzt alle Stile, Beats, Mixer, Effekte, Kit- und Instrumentwahl, Spurnamen und Klang-Knete auf den Anfangszustand zurück – mit den reinen Synth-Klängen. Meine Klänge, Loops und Songs im Archiv bleiben erhalten, sind aber keiner Spur mehr zugeordnet.</p>
+  <button id="resetAll" style="background:var(--red);color:#fff;box-shadow:4px 4px 0 var(--ink)">Alles zurücksetzen</button>
  </div>
  <div class="card"><h3>Über EV7</h3><p class="hint">Klänge: Rhodes-Samples aus „jRhodes3d“ von Jeff Learman, CC BY 4.0 – github.com/sfzinstruments/jlearman.jRhodes3d · Piano und Clavinet aus der Versilian Community Sample Library (VCSL), CC0 · Kosmos-Orgel und -Fläche aus „Caveman Cosmonaut“ von Karoryfer Samples (Unitra B-11), CC0 · Drum-Kits aus dem Stargate Sample Pack (Karoryfer, Fugue State Audio, microlag), CC0 · alle anderen Klänge werden live im Browser erzeugt.</p><p class="hint">Alle Loops, Songs und Klänge liegen nur in diesem Browser auf diesem Gerät.</p></div>
 </div></div>
@@ -400,7 +408,7 @@ const parse=s=>Array.from({length:16},(_,i)=>({x:1,X:2,o:3})[(s||'')[i]]||0);
 let S={style:'pop',bpm:100,pat:{},notes:{},vol:{},mute:{},solo:{},half:0,bars:2,lat:null,master:.85,pad:{x:1,y:.3},arch:'samples',keepPitch:1,dkit:{},kn:{},tname:{},fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}};
 try{const j=JSON.parse(localStorage.getItem('ev7')||'null');if(j&&j.pat&&j.pat.kick)S=Object.assign(S,j)}catch(e){}
 const save=()=>{try{localStorage.setItem('ev7',JSON.stringify(S))}catch(e){}};
-const UNDO=[],snap=()=>JSON.stringify({style:S.style,bpm:S.bpm,pat:S.pat,notes:S.notes,vol:S.vol,mute:S.mute,solo:S.solo,fx:S.fx,pad:S.pad,master:S.master,kn:S.kn,tname:S.tname,kinst:S.kinst,hideSrc:S.hideSrc,dkit:S.dkit,keepPitch:S.keepPitch,sel:S.sel});
+const UNDO=[],snap=()=>JSON.stringify({style:S.style,bpm:S.bpm,pat:S.pat,notes:S.notes,vol:S.vol,mute:S.mute,solo:S.solo,fx:S.fx,pad:S.pad,master:S.master,kn:S.kn,tname:S.tname,kinst:S.kinst,hideSrc:S.hideSrc,dkit:S.dkit,keepPitch:S.keepPitch,sel:S.sel,synthOnly:S.synthOnly});
 function mark(){const j=snap();if(UNDO[UNDO.length-1]!==j){UNDO.push(j);if(UNDO.length>60)UNDO.shift()}const u=document.getElementById('undo');if(u)u.disabled=false}
 function loadStyle(k){const st=STY[k];S.style=k;S.bpm=st.bpm;
  TR.forEach(t=>{S.pat[t.id]=parse(st.p[t.id]);S.notes[t.id]=(st.n&&st.n[t.id])?st.n[t.id].slice():new Array(16).fill(0);S.vol[t.id]=st.vol[t.id]??.7});
@@ -476,7 +484,7 @@ const SND={
   else{const lp=ac.createBiquadFilter();lp.type='lowpass';lp.Q.value=.8;lp.frequency.setValueAtTime(1500,t);lp.frequency.exponentialRampToValueAtTime(550,t+.2);lp.connect(g);
    const g1=ac.createGain();g1.gain.value=.5;g1.connect(lp);osc('sawtooth',f,t,end+.3,g1);const g0=ac.createGain();g0.gain.value=.6;g0.connect(g);osc('sine',f,t,end+.3,g0)}},
  keys(t,v,o,st,ch,len,tr){const ns=voice(ch).map(x=>x+(tr||0)),T=st.keysT,vv=v*.3/Math.sqrt(ns.length),end=t+len,bus=ac.createGain();bus.connect(o);
-  if(INST[T]&&INST[T].ok){playInst(T,ns,t,vv*(INST[T].cho?1.9:2.6),len,bus);return}
+  if(INST[T]&&INST[T].ok&&!S.synthOnly){playInst(T,ns,t,vv*(INST[T].cho?1.9:2.6),len,bus);return}
   if(T==='cosmo'){st={...st,keysT:'pad'};return SND.keys(t,v,o,st,ch,len,tr)}
   if(T==='pad'){const lp=flt('lowpass',1400,0,bus);bus.gain.setValueAtTime(.0001,t);bus.gain.exponentialRampToValueAtTime(1,t+.35);bus.gain.setValueAtTime(1,end);bus.gain.exponentialRampToValueAtTime(.0001,end+.9);
    ns.forEach(m=>[-8,8].forEach(d=>{const g=ac.createGain();g.gain.value=vv*.45;g.connect(lp);osc('sawtooth',mtof(m),t,end+1,g).detune.value=d}));return}
@@ -500,12 +508,12 @@ const isHid=k=>(S.hideSrc||[]).includes(k);
 const kitOf=id=>{let k=(S.dkit&&S.dkit[S.style+'|'+id])||STY[S.style].dk||'syn';if(isHid(k))k=['aku','bap','x0x'].find(x=>!isHid(x))||'syn';return k};
 const kInst=()=>(S.kinst||{})[S.style]||null;
 const keysOf=()=>{let k=kInst()||STY[S.style].keysT;if(isHid(k))k=['rhodes','piano','clav','organ','cosmo','pad'].find(x=>!isHid(x))||'pad';return k};
-async function loadKit(k){if(!KITN[k]||KB[k]||!ac)return;KB[k]={};
+async function loadKit(k){if(!KITN[k]||KB[k]||!ac||S.synthOnly)return;KB[k]={};
  await Promise.all(KITN[k].map(async n=>{try{const r=await fetch(`snd/${k}_${n}.mp3`);if(!r.ok)return;const b=await ac.decodeAudioData(await r.arrayBuffer()),d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.01)i++;i=Math.max(0,i-20);
   const o=ac.createBuffer(1,d.length-i,b.sampleRate);o.getChannelData(0).set(d.subarray(i));KB[k][n]=o}catch(e){}}))}
 function loadKits(){DRUMS.forEach(id=>loadKit(kitOf(id)))}
 const KINST=[['','Wie Stil'],['rhodes','Rhodes'],['piano','Piano'],['clav','Clavinet'],['organ','Kosmos-Orgel'],['cosmo','Kosmos-Fläche'],['pad','Synth-Fläche']];
-async function loadInst(k){const I=INST[k];if(!I||I.ok||I.busy||!ac)return;I.busy=true;I.b={};
+async function loadInst(k){const I=INST[k];if(!I||I.ok||I.busy||!ac||S.synthOnly)return;I.busy=true;I.b={};
  try{await Promise.all(I.n.map(async n=>{const r=await fetch(`snd/${I.p}${n}.mp3`);if(!r.ok)throw 0;const b=await ac.decodeAudioData(await r.arrayBuffer()),d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;i=Math.max(0,i-40);
   const o=ac.createBuffer(1,d.length-i,b.sampleRate);o.getChannelData(0).set(d.subarray(i));I.b[n]=o}));I.ok=true}catch(e){I.b=null}I.busy=false}
 function playInst(k,ns,t,g,len,out){const I=INST[k],dur=I.max?Math.min(len,I.max):len;
@@ -517,7 +525,7 @@ function bassNote(st,r,off){let m=r;while(m>52)m-=12;while(m<40)m+=12;return m+(
 function trig(id,l,t,bar,val){const st=STY[S.style],ch=st.prog[bar%4],o=CH[id].in,vel=val===2?1:.78,sd=stepDur(),K=kn(id),pm=Math.pow(2,K.p/12),b=tsBuf(id);
  if(b){let semi=0;if(id==='bass')semi=bassNote(st,ch.r,S.notes.bass[l]||0)-bassNote(st,st.prog[0].r,0);else if(id==='keys')semi=ch.r-st.prog[0].r;else if(id==='acid')semi=ch.r+(S.notes.acid[l]||0)-st.prog[0].r;
   playSmp(b,t,vel,o,pm*Math.pow(2,semi/12),K.l);return}
- if(DRUMS.includes(id)){const kk=kitOf(id),kb=KB[kk];if(kb){const nm=id==='hat'?(st.kit.ride&&kb.ride?'ride':val===3?'hato':'hat'):id,sb=kb[nm];if(sb){playSmp(sb,t,vel*(id==='hat'?.75:.95),o,pm,K.l);return}}}
+ if(DRUMS.includes(id)&&!S.synthOnly){const kk=kitOf(id),kb=KB[kk];if(kb){const nm=id==='hat'?(st.kit.ride&&kb.ride?'ride':val===3?'hato':'hat'):id,sb=kb[nm];if(sb){playSmp(sb,t,vel*(id==='hat'?.75:.95),o,pm,K.l);return}}}
  const k={...st.kit,pm,lm:K.l};
  switch(id){case 'kick':SND.kick(t,vel,o,k);break;case 'snare':SND.snare(t,vel,o,k);break;case 'hat':SND.hat(t,vel,o,k,val);break;case 'clap':SND.clap(t,vel,o,k);break;
   case 'bass':SND.bass(t,vel,o,st,bassNote(st,ch.r,S.notes.bass[l]||0)+K.p,sd*(st.bassLen||1.6)*K.l);break;
@@ -796,11 +804,18 @@ $('#inGain').oninput=e=>{const v=+e.target.value;$('#inGainV').textContent=Math.
 $('#monBtn').onclick=e=>{if(!mic.mon){toast('Erst Mikro einschalten');return}const on=!e.currentTarget.classList.contains('on');e.currentTarget.classList.toggle('on',on);mic.mon.gain.setTargetAtTime(on?1:0,ac.currentTime,.02)};
 $('#lenSel').onclick=e=>{const b=e.target.closest('[data-bars]');if(!b)return;S.bars=+b.dataset.bars;$$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',x===b));save()};
 $('#recbtn').onclick=()=>startRec();
-function openSet(){$('#set').hidden=false;$('#set').scrollTop=0;if(mic.stream)listInputs()}
+function openSet(){renderBase();$('#set').hidden=false;$('#set').scrollTop=0;if(mic.stream)listInputs()}
 $('#logoBtn').onclick=openSet;$('#toSet').onclick=openSet;$('#setX').onclick=()=>{$('#set').hidden=true};
 $('#setUnhide').onclick=()=>{mark();S.hideSrc=[];save();loadKits();loadInst(keysOf());toast('Alle Presets wieder da')};
 $('#setGuide').onclick=()=>{$('#set').hidden=true;$('#gm').hidden=false};
 $('#inst2').onclick=()=>$('#inst').click();
+function renderBase(){$$('#baseSel [data-base]').forEach(b=>b.classList.toggle('on',(+b.dataset.base===1)===!!S.synthOnly))}
+$('#baseSel').onclick=e=>{const b=e.target.closest('[data-base]');if(!b)return;mark();S.synthOnly=b.dataset.base==='1';save();renderBase();if(!S.synthOnly){loadKits();loadInst(keysOf())}toast(S.synthOnly?'Nur Synth-Klänge':'Samples an')};
+$('#resetAll').onclick=async()=>{if(!await ask('Wirklich ALLES zurücksetzen? Alle Stile, Beats, Mixer, Effekte, Kits, Instrumente, Spurnamen und Klang-Knete gehen auf den Anfang zurück, mit reinen Synth-Klängen. Meine Klänge, Loops und Songs bleiben im Archiv.',null))return;
+ mark();Object.assign(S,{kn:{},tname:{},dkit:{},kinst:{},sel:{},hideSrc:[],mute:{},solo:{},master:.85,keepPitch:1,synthOnly:true,fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}});
+ loadStyle('pop');for(let i=0;i<4;i++)S.vol['l'+i]=.8;save();renderStyles();renderGrid();renderFx();renderStrips();renderBase();$('#kpBtn').classList.add('on');
+ if(ac){applyMix();applyFx();TR.forEach(t=>applyColor(t.id))}toast('Alles zurückgesetzt – Rückgängig-Pfeil holt es zurück')};
+renderBase();
 $('#kpBtn').onclick=e=>{mark();S.keepPitch=S.keepPitch?0:1;e.currentTarget.classList.toggle('on',!!S.keepPitch);save();if(S.keepPitch)schedStretch();toast(S.keepPitch?'Tonhöhe bleibt beim Tempo-Ändern gleich':'Tonband-Modus: schneller = höher')};
 $('#kpBtn').classList.toggle('on',!!S.keepPitch);
 $('#slots').onclick=e=>{const c=e.target.closest('[data-clr]');if(c){clearSlot(+c.dataset.clr);return}const s=e.target.closest('.slot');if(s&&!rec.state){S.target=+s.dataset.i;renderSlots()}};
