@@ -246,7 +246,8 @@ details{margin-top:14px;color:#fff}summary{cursor:pointer;font:600 17px "Barlow 
 </style>
 <section id="p-arch" class="pane">
  <h2>Archiv</h2>
- <div class="row" id="archTabs" style="margin-bottom:12px"><button data-a="samples">Loops</button><button data-a="songs">Songs</button></div>
+ <div class="row" id="archTabs" style="margin-bottom:12px"><button data-a="samples">Loops</button><button data-a="songs">Songs</button><span style="flex:1"></span><button class="bakOut">Sichern</button><button class="bakIn">Laden</button></div>
+ <input type="file" id="bakFile" accept=".ev7,application/octet-stream" hidden>
  <div id="archive"></div>
  
  <p class="hint">Karte antippen = kurz reinhören, nochmal = Stopp. Gespeichert in diesem Browser auf diesem Gerät. Wichtiges über „Speichern“ als WAV-Datei sichern.</p>
@@ -320,11 +321,15 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
  <div class="card"><h3>Klänge und Hilfe</h3>
   <div class="row"><button id="dockTgl">Schnellleiste anzeigen</button><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><a class="demoLink" href="?demo">Demo ansehen</a><button id="inst2" hidden>App installieren</button></div>
  </div>
+ <div class="card"><h3>Sichern und Umziehen</h3>
+  <p class="hint">Eine Datei mit allem: Loops, Songs, Meine Klänge, Beats und Einstellungen. Zum Aufheben oder zum Mitnehmen auf ein anderes Handy oder einen PC.</p>
+  <div class="row"><button class="bakOut" style="background:var(--teal);color:#fff">Sicherung speichern</button><button class="bakIn">Sicherung laden</button></div>
+ </div>
  <div class="card" style="box-shadow:6px 6px 0 var(--ink);border-color:var(--red)"><h3>Alles zurücksetzen</h3>
   <p class="hint">Setzt alle Stile, Beats, Mixer, Effekte, Kit- und Instrumentwahl, Spurnamen und Klang-Knete auf den Anfangszustand zurück. Meine Klänge, Loops und Songs im Archiv bleiben erhalten, sind aber keiner Spur mehr zugeordnet.</p>
   <button id="resetAll" style="background:var(--red);color:#fff;box-shadow:4px 4px 0 var(--ink)">Alles zurücksetzen</button>
  </div>
- <div class="card"><h3>Über EV7</h3><p class="hint">Klänge: Rhodes-Samples aus „jRhodes3d“ von Jeff Learman, CC BY 4.0 – github.com/sfzinstruments/jlearman.jRhodes3d · Piano und Clavinet aus der Versilian Community Sample Library (VCSL), CC0 · Kosmos-Orgel und -Fläche aus „Caveman Cosmonaut“ von Karoryfer Samples (Unitra B-11), CC0 · Drum-Kits aus dem Stargate Sample Pack (Karoryfer, Fugue State Audio, microlag), CC0 · alle anderen Klänge werden live im Browser erzeugt.</p><p class="hint">Alle Loops, Songs und Klänge liegen nur in diesem Browser auf diesem Gerät.</p></div>
+ <div class="card"><h3>Über EV7</h3><p class="hint">Klänge: Rhodes-Samples aus „jRhodes3d“ von Jeff Learman, CC BY 4.0 – github.com/sfzinstruments/jlearman.jRhodes3d · Piano und Clavinet aus der Versilian Community Sample Library (VCSL), CC0 · Kosmos-Orgel und -Fläche aus „Caveman Cosmonaut“ von Karoryfer Samples (Unitra B-11), CC0 · Drum-Kits aus dem Stargate Sample Pack (Karoryfer, Fugue State Audio, microlag), CC0 · alle anderen Klänge werden live im Browser erzeugt.</p><p class="hint">Alle Loops, Songs und Klänge liegen nur in diesem Browser auf diesem Gerät – darum ab und zu „Sicherung speichern“.</p></div>
 </div></div>
 <style>
 #dock{position:fixed;z-index:22;width:min(320px,92vw);background:#fff;border:4px solid var(--ink);box-shadow:6px 6px 0 var(--red);touch-action:none}
@@ -820,6 +825,30 @@ async function edSave(rep){const it=ED.it;if(rep&&!await ask(`„${it.name}“ w
  if(ED.st==='samples'){o.ch=ch.map(c=>c.slice());o.sr=sr;o.bars=Math.max(1,Math.round(dur/(240/(it.bpm||S.bpm))))}
  else{o.blob=wav(ch.length===1?[ch[0],ch[0]]:ch,sr);if(it.txt)o.txt=it.txt}
  await dbPut(ED.st,o);$('#ed').hidden=true;toast(rep?'Gespeichert':'Als neue Datei gespeichert');renderArch()}
+
+/* ---------- Sicherung: alles in eine .ev7-Datei ---------- */
+const BAKM='EV7BAK1\n',NOSYNC=['out','lat','dock','target','gain'];
+async function bakMake(){const st={samples:await dbAll('samples'),songs:await dbAll('songs'),trk:await dbAll('trk')},parts=[],ch=[];let off=0;
+ const enc=v=>{if(v instanceof Float32Array){ch.push({o:off,n:v.byteLength,t:'f'});parts.push(v);off+=v.byteLength;return{$c:ch.length-1}}
+  if(v instanceof Blob){ch.push({o:off,n:v.size,t:'b',m:v.type});parts.push(v);off+=v.size;return{$c:ch.length-1}}
+  if(Array.isArray(v))return v.map(enc);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=enc(v[k]);return o}return v};
+ const state=JSON.parse(JSON.stringify(S));NOSYNC.forEach(k=>delete state[k]);
+ const hd={v:1,app:'EV7 Musikstudio',date:Date.now(),state,st:enc(st),ch},hj=new TextEncoder().encode(JSON.stringify(hd)),len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,hj.length,true);
+ return{blob:new Blob([BAKM,len,hj,...parts],{type:'application/octet-stream'}),n:st}}
+async function bakOut(){initAudio();toast('Sicherung wird gepackt …');const{blob,n}=await bakMake(),d=new Date(),fn=`EV7-Sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.ev7`;
+ try{const f=new File([blob],fn,{type:'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[f],title:fn});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+ toast(`Gespeichert: ${n.samples.length} Loops, ${n.songs.length} Songs, ${n.trk.length} Klänge · ${(blob.size/1048576).toFixed(1)} MB`)}
+async function bakIn(file){let hd,buf;try{buf=await file.arrayBuffer();const u=new Uint8Array(buf);if(new TextDecoder().decode(u.subarray(0,8))!==BAKM)throw 0;
+  const hl=new DataView(buf).getUint32(8,true);hd=JSON.parse(new TextDecoder().decode(u.subarray(12,12+hl)));hd.base=12+hl}catch(e){toast('Das ist keine EV7-Sicherung');return}
+ const dec=v=>{if(v&&typeof v==='object'&&'$c'in v){const c=hd.ch[v.$c],a=hd.base+c.o;return c.t==='f'?new Float32Array(buf.slice(a,a+c.n)):new Blob([buf.slice(a,a+c.n)],{type:c.m})}
+  if(Array.isArray(v))return v.map(dec);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=dec(v[k]);return o}return v};
+ const st=dec(hd.st),n=k=>(st[k]||[]).length;
+ if(!await ask(`Sicherung vom ${dstr(hd.date)}: ${n('samples')} Loops, ${n('songs')} Songs, ${n('trk')} Klänge. Übernehmen? Was schon da ist, bleibt erhalten – gleiche Einträge werden ersetzt.`,null))return;
+ for(const k of['samples','songs','trk'])for(const it of st[k]||[])await dbPut(k,it);
+ const withState=hd.state&&await ask('Auch Beats, Stile, Mixer und Einstellungen aus der Sicherung übernehmen? (Dein aktueller Beat wird dann ersetzt. Ein- und Ausgabegeräte bleiben wie hier eingestellt.)',null);
+ if(withState){const keep={};NOSYNC.forEach(k=>{if(k in S)keep[k]=S[k]});try{stop()}catch(e){}S=Object.assign(S,hd.state,keep);save();toast('Sicherung geladen – App startet neu');setTimeout(()=>location.reload(),900);return}
+ toast('Sicherung geladen');renderArch();try{renderKInst()}catch(e){}renderGrid()}
 async function renderArch(){$$('#archTabs button').forEach(b=>b.classList.toggle('on',b.dataset.a===S.arch));const st=S.arch,list=(await dbAll(st)).sort((a,b)=>b.date-a.date),box=$('#archive');
  if(!list.length){box.innerHTML=`<p class="hint">Noch leer. ${st==='songs'?'Unter „Aufnahme“ auf „Song aufnehmen“ tippen – dann wird alles mitgeschnitten, was du hörst.':'Nimm einen Loop auf oder lade eine Datei – er landet automatisch hier.'}</p>`;return}
  box.innerHTML=list.map(it=>`<div class="item" data-id="${esc(it.id)}"><div class="tap" data-act="play"><b>${esc(it.name)}</b><span>${dstr(it.date)} · ${(+it.dur).toFixed(1)} s${it.bpm?' · '+esc(it.bpm)+' BPM':''}${it.bars?' · '+esc(it.bars)+' Takt'+(it.bars>1?'e':''):''}</span>${st==='samples'?'<canvas class="aw"></canvas>':''}</div>
@@ -992,6 +1021,8 @@ $('#edAt').onclick=e=>{const b=e.target.closest('[data-at]');if(!b||b.disabled)r
 $('#edKey').onchange=e=>{ED.key=+e.target.value;edStop()};$('#edMode').onchange=e=>{ED.mode=e.target.value;edStop()};
 $('#edPlay').onclick=edPlay;$('#edNew').onclick=()=>edSave(false);$('#edRep').onclick=()=>edSave(true);$('#edClose').onclick=()=>{edStop();$('#ed').hidden=true};
 addEventListener('resize',()=>edDraw());
+document.addEventListener('click',e=>{if(e.target.closest('.bakOut'))bakOut();else if(e.target.closest('.bakIn')){$('#bakFile').value='';$('#bakFile').click()}});
+$('#bakFile').onchange=e=>{const f=e.target.files[0];if(f)bakIn(f)};
 $('#archTabs').onclick=e=>{const b=e.target.closest('[data-a]');if(b){stopPrev();S.arch=b.dataset.a;save();renderArch()}};
 $('#archive').onclick=e=>{const b=e.target.closest('[data-act]');if(b)archAct(b.dataset.act,b.closest('.item').dataset.id,b.tagName==='BUTTON'?b:null)};
 function go(guide){initAudio();$('#splash').classList.add('hide');setTimeout(()=>$('#splash').hidden=true,500);if(guide)$('#gm').hidden=false}
