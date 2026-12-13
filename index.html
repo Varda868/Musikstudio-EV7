@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EV7 Musikstudio</title>
-<meta name="claude:search" content="EV7 Musikstudio ist ein Looper und Beat-Studio im Browser für Kinder und Jugendliche. Man wählt einen Stil wie Lofi, Jazz, Blues, Liquid DnB oder Acid, ändert den Beat im Step-Sequencer, mischt Spuren, spielt mit einem Effekt-Pad und nimmt Loops über Mikrofon oder Klinke auf. Retro-Siebdruck-Optik in Creme, Rot und Petrol mit Kuh-Maskottchen, ähnlich einer Groovebox oder Loop-Station.">
+<meta name="claude:search" content="EV7 Musikstudio ist ein Looper und Beat-Studio im Browser für Kinder und Jugendliche. Man wählt einen Stil wie Pop, Lofi, Jazz, Blues, Liquid DnB oder Acid, ändert den Beat im Step-Sequencer, mischt Spuren, spielt mit einem Effekt-Pad und nimmt Loops über Mikrofon oder Klinke auf. Optik eines DDR-Disko-Plakats im Siebdruck-Look in Rot, Petrol, Schwarz und Weiß mit Kuh-Maskottchen, ähnlich einer Groovebox oder Loop-Station.">
 <meta name="theme-color" content="#141414">
 <meta name="color-scheme" content="light only">
 <meta name="darkreader-lock">
@@ -339,10 +339,10 @@ const TR=[
 const LCOL=['#6fc3c0','#b07ac6','#c9a227','#5aa86a'];
 const C=(r,n,...i)=>({r,n,i});
 const STY={
- groove:{name:'Groove',sub:'Funk, tight',bpm:104,sw:.12,col:'#d32a2a',
-  p:{kick:'x..x..x...x..x..',snare:'....X.......X..x',hat:'XxxxXxxxXxxxXxxo',clap:'............x...',bass:'x..x.x....x.xx..',keys:'...x..x....x....',acid:''},
-  n:{bass:[0,0,0,12,0,7,0,0,0,0,10,0,12,7,0,0]},prog:[C(52,'Em9',0,3,7,10,14),C(52,'Em9',0,3,7,10,14),C(57,'A9',0,4,7,10,14),C(57,'A9',0,4,7,10,14)],
-  kit:{},dk:'aku',bassT:'saw',bassLen:1.5,keysT:'rhodes',gate:2,vol:{kick:.85,snare:.7,hat:.45,clap:.55,bass:.8,keys:.55},fx:{}},
+ pop:{name:'Pop',sub:'einfach, zum Starten',bpm:100,sw:0,col:'#d7262a',
+  p:{kick:'x.......x.x.....',snare:'....X.......X...',hat:'x.x.x.x.x.x.x.x.',clap:'....x.......x...',bass:'x.x.x.x.x.x.x.x.',keys:'x...x...x...x...',acid:''},
+  n:{bass:[0,0,0,0,0,0,0,0,0,0,0,0,12,0,0,0]},prog:[C(48,'C',0,4,7),C(55,'G',0,4,7),C(57,'Am',0,3,7),C(53,'F',0,4,7)],
+  kit:{},dk:'bap',bassT:'saw',bassLen:1.6,keysT:'piano',gate:3,vol:{kick:.85,snare:.7,hat:.4,clap:.35,bass:.75,keys:.6},fx:{hall:1}},
  jazz:{name:'Jazz',sub:'Swing, Walking Bass',bpm:128,sw:.33,col:'#1f9592',
   p:{kick:'x.........x.....',snare:'......x.......x.',hat:'x...x.x.x...x.x.',clap:'',bass:'x...x...x...x...',keys:'..x.....x..x....',acid:''},
   n:{bass:[0,0,0,0,4,0,0,0,7,0,0,0,9,0,0,0]},prog:[C(50,'Dm9',0,3,7,10,14),C(55,'G13',0,4,10,16),C(48,'Cmaj9',0,4,7,11,14),C(57,'A7b9',0,4,10,13)],
@@ -371,12 +371,13 @@ const STY={
 const ORDER=Object.keys(STY);
 const parse=s=>Array.from({length:16},(_,i)=>({x:1,X:2,o:3})[(s||'')[i]]||0);
 
-let S={style:'lofi',bpm:74,pat:{},notes:{},vol:{},mute:{},solo:{},half:0,bars:2,lat:null,master:.85,pad:{x:1,y:.3},arch:'samples',keepPitch:1,dkit:{},kn:{},tname:{},fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}};
+let S={style:'pop',bpm:100,pat:{},notes:{},vol:{},mute:{},solo:{},half:0,bars:2,lat:null,master:.85,pad:{x:1,y:.3},arch:'samples',keepPitch:1,dkit:{},kn:{},tname:{},fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}};
 try{const j=JSON.parse(localStorage.getItem('ev7')||'null');if(j&&j.pat&&j.pat.kick)S=Object.assign(S,j)}catch(e){}
 const save=()=>{try{localStorage.setItem('ev7',JSON.stringify(S))}catch(e){}};
 function loadStyle(k){const st=STY[k];S.style=k;S.bpm=st.bpm;
  TR.forEach(t=>{S.pat[t.id]=parse(st.p[t.id]);S.notes[t.id]=(st.n&&st.n[t.id])?st.n[t.id].slice():new Array(16).fill(0);S.vol[t.id]=st.vol[t.id]??.7});
  S.fx.echo=st.fx.echo?1:0;S.fx.hall=st.fx.hall?1:0;S.fx.lofi=st.fx.lofi?1:0;S.fx.wob=0;S.pad={x:1,y:.3}}
+if(!STY[S.style]){S.style='pop';S.pat={}}
 if(!S.pat.kick)loadStyle(S.style);
 for(let i=0;i<4;i++)if(S.vol['l'+i]==null)S.vol['l'+i]=.8;
 
@@ -659,13 +660,13 @@ function tab(n){cur=n;$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'
 
 /* ---------- Anleitung ---------- */
 const G_BASIC=[
- {tab:'beat',el:'#styles',t:'Wähle einen Stil',d:'Tippe auf eine Karte, z. B. Lofi oder Liquid DnB. Jeder Stil bringt Beat, Bass und Akkorde mit.',ev:'style'},
+ {tab:'beat',el:'#styles',t:'Wähle einen Stil',d:'Tippe auf eine Karte. Am leichtesten startest du mit Pop. Jeder Stil bringt Beat, Bass und Akkorde mit.',ev:'style'},
  {tab:'beat',el:'#play',t:'Starte den Beat',d:'Drück oben den roten Play-Knopf.',ev:'play'},
  {tab:'beat',el:'#grid',t:'Bau den Beat um',d:'Jedes Kästchen ist ein Schlag. Antippen schaltet ihn an oder aus.',ev:'step'},
  {tab:'mix',el:'#strips',t:'Mischen',d:'Schieb die Regler rauf und runter. M schaltet eine Spur stumm, S lässt nur diese Spur spielen.',ev:'fader'},
  {tab:'rec',el:'#recbtn',t:'Nimm einen Loop auf',d:'Oben „Mikro einschalten“, dann den roten Knopf drücken. Nach 4 Klicks läuft die Aufnahme und spielt danach im Loop mit.',ev:'rec'}];
 const G_MASTER=[
- {tab:'beat',el:'#styles',t:'Stil wählen',d:'Sieben Stile von Groove bis Acid Techno. Jeder bringt Tempo, Muster, Akkordfolge, Drum-Kit und Instrumente mit.',ev:'style'},
+ {tab:'beat',el:'#styles',t:'Stil wählen',d:'Sieben Stile von Pop bis Acid Techno. Jeder bringt Tempo, Muster, Akkordfolge, Drum-Kit und Instrumente mit.',ev:'style'},
  {tab:'beat',el:'#play',t:'Play und Stopp',d:'Roter Knopf oben. Am PC geht auch die Leertaste.',ev:'play'},
  {tab:'beat',el:'.bpm',t:'Tempo',d:'Mit − und + das Tempo ändern, gedrückt halten geht schneller. Die grüne Anzeige darunter zeigt Takt und Akkord.',ev:null},
  {tab:'beat',el:'#grid',t:'Beat-Raster',d:'16 Schläge pro Spur. Antippen = an/aus. Auf dem Handy mit „Schläge 1–8 / 9–16“ umblättern.',ev:'step'},
