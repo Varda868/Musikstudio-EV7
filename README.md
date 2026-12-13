@@ -1,0 +1,37 @@
+# EV7 Musikstudio
+
+Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große PC-Erfahrung. Im Look einer DDR-Heimstudio-Anlage.
+
+## Funktionen
+
+- 7 Stile: Groove, Jazz, Blues, Lofi, Lofi Hip Hop, Liquid DnB, Acid Techno. Alle Klänge entstehen im Browser (Web Audio), es gibt keine Sample-Dateien.
+- Step-Sequencer mit 16 Schritten für Kick, Snare, HiHat, Clap, Bass, Keys und Acid, dazu Akkordfolgen
+- Klang-Fenster pro Spur: eigenen Klang aufnehmen, Audio-Datei laden, Klang-Knete (Tonhöhe, Länge, Farbe), Spurnamen ändern
+- Mischpult mit Fadern, Pegelanzeige, Mute und Solo
+- FX-Pad (Oszillograph) für Filter sowie Hall und Echo, dazu Lo-Fi und Wobble
+- Loop-Aufnahme über Mikro oder Klinke (Headset, Line-In, USB-Interface): 1, 2 oder 4 Takte, mit Vorzählen, taktgenau
+- Song-Mitschnitt des Gesamtsignals
+- Archiv in IndexedDB: Loops und Songs anhören, umbenennen, als WAV speichern, zurück in eine Loop-Spur laden
+- Geführter Modus mit Bedienhinweisen
+- Offline-fähig über einen Service Worker, installierbar als App
+
+## Installation
+
+Alle Dateien auf einen Webspace mit **https** legen, z. B. als Unterordner. Alternativ GitHub Pages aktivieren (Settings → Pages → Branch `main`, Ordner `/`).
+
+Ohne https funktionieren Mikrofon, Installation und Offline-Betrieb nicht. Eine Ausnahme ist `localhost`.
+
+## Dateien
+
+| Datei | Zweck |
+|---|---|
+| `index.html` | komplette App (HTML, CSS, JS) |
+| `manifest.webmanifest` | PWA-Manifest |
+| `sw.js` | Service Worker (Cache-Version bei Updates hochzählen) |
+| `logo.jpg`, `icon-*.png` | Logo und App-Icons |
+
+## Hinweise
+
+- Gespeicherte Loops, Songs und eigene Klänge liegen nur im Browser des jeweiligen Geräts.
+- Ändert man das Tempo nach einer Aufnahme, ändert sich auch die Tonhöhe des Loops, wie bei einem Tonband.
+- Klingt eine Aufnahme versetzt, im Aufnahme-Tab unter „Profi: Latenz-Ausgleich“ nachjustieren.
