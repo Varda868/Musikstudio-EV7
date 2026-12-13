@@ -43,6 +43,7 @@ h2::after{content:"";flex:1;height:5px;background:#fff;box-shadow:3px 3px 0 var(
 .plate{display:flex;justify-content:space-between;font:400 16px Anton,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:4px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
 .plate span:last-child{color:var(--red)}
 #splash img{width:min(76vw,52vh,440px);height:auto;display:block;margin:0 auto}
+a.demoLink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:3px solid var(--ink);background:var(--teal);color:#fff;font:600 17px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;box-shadow:4px 4px 0 var(--ink)}
 #splash p{color:var(--ink);font:600 17px/1.4 Barlow,sans-serif;margin:8px auto 18px;max-width:30em}
 #splash .row{justify-content:center}
 </style>
@@ -55,7 +56,7 @@ h2::after{content:"";flex:1;height:5px;background:#fff;box-shadow:3px 3px 0 var(
    <button class="big" id="goGuide">Mit Anleitung</button>
    <button id="goFree" style="min-height:56px">Direkt loslegen</button>
   </div>
-  <div class="row" style="margin-top:12px"><button id="inst" hidden>App installieren</button></div>
+  <div class="row" style="margin-top:12px"><a class="demoLink" href="?demo">Demo ansehen: So entsteht ein Song</a><button id="inst" hidden>App installieren</button></div>
  </div>
 </div>
 
@@ -317,7 +318,7 @@ nav button.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 #fff}
   <p class="hint">Klingt eine Aufnahme zu spät, Wert erhöhen, zu früh, verringern. Bei Bluetooth fast immer nötig.</p>
  </div>
  <div class="card"><h3>Klänge und Hilfe</h3>
-  <div class="row"><button id="dockTgl">Schnellleiste anzeigen</button><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><button id="inst2" hidden>App installieren</button></div>
+  <div class="row"><button id="dockTgl">Schnellleiste anzeigen</button><button id="setUnhide">Ausgeblendete Presets zurückholen</button><button id="setGuide">Anleitung starten</button><a class="demoLink" href="?demo">Demo ansehen</a><button id="inst2" hidden>App installieren</button></div>
  </div>
  <div class="card" style="box-shadow:6px 6px 0 var(--ink);border-color:var(--red)"><h3>Alles zurücksetzen</h3>
   <p class="hint">Setzt alle Stile, Beats, Mixer, Effekte, Kit- und Instrumentwahl, Spurnamen und Klang-Knete auf den Anfangszustand zurück. Meine Klänge, Loops und Songs im Archiv bleiben erhalten, sind aber keiner Spur mehr zugeordnet.</p>
@@ -458,8 +459,9 @@ const ORDER=Object.keys(STY);
 const parse=s=>Array.from({length:16},(_,i)=>({x:1,X:2,o:3})[(s||'')[i]]||0);
 
 let S={style:'pop',bpm:100,pat:{},notes:{},vol:{},mute:{},solo:{},half:0,bars:2,lat:null,master:.85,pad:{x:1,y:.3},arch:'samples',keepPitch:1,dkit:{},kn:{},tname:{},fx:{echo:0,hall:0,lofi:0,wob:0,snap:1}};
-try{const j=JSON.parse(localStorage.getItem('ev7')||'null');if(j&&j.pat&&j.pat.kick)S=Object.assign(S,j)}catch(e){}
-const save=()=>{try{localStorage.setItem('ev7',JSON.stringify(S))}catch(e){}};
+const DEMO=/[?&]demo\b/.test(location.search);
+if(!DEMO)try{const j=JSON.parse(localStorage.getItem('ev7')||'null');if(j&&j.pat&&j.pat.kick)S=Object.assign(S,j)}catch(e){}
+const save=()=>{if(DEMO)return;try{localStorage.setItem('ev7',JSON.stringify(S))}catch(e){}};
 const UNDO=[],snap=()=>JSON.stringify({style:S.style,bpm:S.bpm,pat:S.pat,notes:S.notes,vol:S.vol,mute:S.mute,solo:S.solo,fx:S.fx,pad:S.pad,master:S.master,crk:S.crk,kn:S.kn,tname:S.tname,kinst:S.kinst,hideSrc:S.hideSrc,dkit:S.dkit,keepPitch:S.keepPitch,sel:S.sel,bank:S.bank,pcur:S.pcur,chain:S.chain,chainOn:S.chainOn});
 function mark(){const j=snap();if(UNDO[UNDO.length-1]!==j){UNDO.push(j);if(UNDO.length>60)UNDO.shift()}const u=document.getElementById('undo');if(u)u.disabled=false}
 function loadStyle(k){const st=STY[k];S.style=k;S.bpm=st.bpm;S.bank={};S.pcur='A';S.chain=[];S.chainOn=0;
@@ -852,11 +854,11 @@ $('#help').onclick=()=>{$('#gm').hidden=false};
 $('#gmB').onclick=()=>{$('#gm').hidden=true;GUIDE=G_BASIC;gi=0;showCoach()};$('#gmM').onclick=()=>{$('#gm').hidden=true;GUIDE=G_MASTER;gi=0;showCoach()};$('#gmX').onclick=()=>{$('#gm').hidden=true};$('#gm').onclick=e=>{if(e.target.id==='gm')$('#gm').hidden=true};
 $('#coNext').onclick=()=>{gi++;showCoach()};$('#coSkip').onclick=coachEnd;
 $$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-$('#strips').addEventListener('pointerdown',e=>{const f=e.target.closest('.fad');if(!f)return;mark();f.setPointerCapture(e.pointerId);const mv=ev=>{const r=f.getBoundingClientRect();const nv=Math.max(0,Math.min(1,1-(ev.clientY-r.top)/r.height));if(f.dataset.id==='vinyl'){S.crk=nv;if(!S.fx.lofi&&nv>0){S.fx.lofi=1;renderFx();f.closest('.strip').classList.remove('dim')}renderFx();applyFx()}else S.vol[f.dataset.id]=nv;paintFad(f);applyMix()};
+$('#strips').addEventListener('pointerdown',e=>{const f=e.target.closest('.fad');if(!f)return;mark();try{f.setPointerCapture(e.pointerId)}catch(er){}const mv=ev=>{const r=f.getBoundingClientRect();const nv=Math.max(0,Math.min(1,1-(ev.clientY-r.top)/r.height));if(f.dataset.id==='vinyl'){S.crk=nv;if(!S.fx.lofi&&nv>0){S.fx.lofi=1;renderFx();f.closest('.strip').classList.remove('dim')}renderFx();applyFx()}else S.vol[f.dataset.id]=nv;paintFad(f);applyMix()};
  mv(e);f.onpointermove=mv;f.onpointerup=f.onpointercancel=()=>{f.onpointermove=null;save();coachEv('fader')}});
 $('#strips').onclick=e=>{const m=e.target.closest('[data-m]'),s=e.target.closest('[data-so]');if(m||s)mark();if(m){const id=m.dataset.m;S.mute[id]=!S.mute[id];m.classList.toggle('on',S.mute[id])}
  if(s){const id=s.dataset.so;S.solo[id]=!S.solo[id];s.classList.toggle('on',S.solo[id])}if(m||s){initAudio();applyMix();save();coachEv('fader')}};
-pad.addEventListener('pointerdown',e=>{initAudio();mark();pad.setPointerCapture(e.pointerId);const mv=ev=>{const r=pad.getBoundingClientRect();S.pad.x=Math.max(0,Math.min(1,(ev.clientX-r.left-20)/(r.width-40)));S.pad.y=Math.max(0,Math.min(1,1-(ev.clientY-r.top-20)/(r.height-40)));padTrail.push({x:S.pad.x,y:S.pad.y,a:1});applyFx()};
+pad.addEventListener('pointerdown',e=>{initAudio();mark();try{pad.setPointerCapture(e.pointerId)}catch(er){}const mv=ev=>{const r=pad.getBoundingClientRect();S.pad.x=Math.max(0,Math.min(1,(ev.clientX-r.left-20)/(r.width-40)));S.pad.y=Math.max(0,Math.min(1,1-(ev.clientY-r.top-20)/(r.height-40)));padTrail.push({x:S.pad.x,y:S.pad.y,a:1});applyFx()};
  mv(e);pad.onpointermove=mv;pad.onpointerup=pad.onpointercancel=()=>{pad.onpointermove=null;if(S.fx.snap){S.pad.x=1;applyFx()}save();coachEv('pad')}});
 $('#fxb').onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;mark();initAudio();const k=b.dataset.fx;S.fx[k]=S.fx[k]?0:1;b.classList.toggle('on',!!S.fx[k]);applyFx();save()};
 $('#crkR').onpointerdown=mark;
@@ -1010,7 +1012,7 @@ $('#dockFav').onclick=()=>{renderFavs();$('#favs').hidden=false};
 function renderFavs(){$('#favList').innerHTML=FAV.map(([k,n])=>`<button data-fv="${k}" class="${S.dock.favs.includes(k)?'on':''}">${n}</button>`).join('')}
 $('#favList').onclick=e=>{const b=e.target.closest('[data-fv]');if(!b)return;const k=b.dataset.fv,f=S.dock.favs;if(f.includes(k))S.dock.favs=f.filter(x=>x!==k);else if(f.length<6)f.push(k);else{toast('Höchstens 6 Favoriten');return}save();renderFavs();renderDock()};
 $('#favOk').onclick=()=>{$('#favs').hidden=true};
-{let dr=null;const h=$('#dockH');h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=$('#dock').getBoundingClientRect();dr={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId)});
+{let dr=null;const h=$('#dockH');h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=$('#dock').getBoundingClientRect();dr={dx:e.clientX-r.left,dy:e.clientY-r.top};try{h.setPointerCapture(e.pointerId)}catch(er){}});
  h.addEventListener('pointermove',e=>{if(!dr)return;S.dock.x=e.clientX-dr.dx;S.dock.y=e.clientY-dr.dy;placeDock()});
  const end=()=>{if(dr){dr=null;save()}};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
 addEventListener('resize',placeDock);setInterval(dockState,400);
@@ -1045,7 +1047,9 @@ $('#mpads').addEventListener('contextmenu',e=>e.preventDefault());
 
 $$('#lenSel [data-bars]').forEach(x=>x.classList.toggle('on',+x.dataset.bars===S.bars));
 $('#latR').value=S.lat??60;$('#latV').textContent=(S.lat??'auto')+(S.lat!=null?' ms':'');
-renderStyles();renderGrid();renderFx();renderSlots();updPlay();requestAnimationFrame(frame);renderDock();renderPat();renderPads();if(wide())tab('beat');dbAll('trk').then(async()=>{let n=0;S.sel=S.sel||{};for(const [k,it] of [...MEM.trk]){if(it.name)continue;n++;const parts=k.split('|'),key=parts.length>1?k:S.style+'|'+k,tr=TR.find(t=>t.id===key.split('|')[1]),st=STY[key.split('|')[0]];
+renderStyles();renderGrid();renderFx();renderSlots();updPlay();requestAnimationFrame(frame);renderDock();renderPat();renderPads();
+window.EV7={S:()=>S,bpmSet,tab,isPlaying:()=>playing,songOn:()=>song.on,dbDel,MEM,renderDock,stop};
+if(DEMO){const sc=document.createElement('script');sc.src='demo.js';document.body.appendChild(sc)}if(wide())tab('beat');dbAll('trk').then(async()=>{let n=0;S.sel=S.sel||{};for(const [k,it] of [...MEM.trk]){if(it.name)continue;n++;const parts=k.split('|'),key=parts.length>1?k:S.style+'|'+k,tr=TR.find(t=>t.id===key.split('|')[1]),st=STY[key.split('|')[0]];
  const nid='s'+uid(),ni={id:nid,name:`${tr?tr.name:'Klang'}${st?' '+st.name:''}`,sr:it.sr,d:it.d,date:Date.now()+n};await dbPut('trk',ni);await dbDel('trk',k);if(!(S.ownOff||{})[key])S.sel[key]=nid}delete S.ownOff;save();renderGrid()});
 }
 </script>
