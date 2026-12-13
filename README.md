@@ -4,8 +4,8 @@ Looper und Beat-Studio als PWA, gebaut für Kinder und Jugendliche ohne große P
 
 ## Funktionen
 
-- 7 Stile: Groove, Jazz, Blues, Lofi, Lofi Hip Hop, Liquid DnB, Acid Techno. Drums, Bass, Acid und Pads entstehen im Browser (Web Audio). Die Keys sind gesampelt (rund 700 KB).
-- Echte Keys-Samples: Rhodes (Lofi, Lofi Hip Hop, Jazz), Upright-Piano (Blues), Clavinet (Groove). Quellen und Lizenzen stehen in `snd/CREDITS.md`.
+- 7 Stile: Groove, Jazz, Blues, Lofi, Lofi Hip Hop, Liquid DnB, Acid Techno. Drums, Bass, Acid und Pads entstehen im Browser (Web Audio). Die Keys sind gesampelt (rund 1,2 MB).
+- Echte Keys-Samples: Rhodes (Lofi, Lofi Hip Hop, Jazz), Upright-Piano (Blues), Clavinet (Groove), Kosmos-Fläche aus einer Unitra-Orgel (Liquid DnB), dazu die Kosmos-Orgel. Im Klang-Fenster der Keys-Spur ist das Instrument frei wählbar. Quellen und Lizenzen stehen in `snd/CREDITS.md`.
 - Step-Sequencer mit 16 Schritten für Kick, Snare, HiHat, Clap, Bass, Keys und Acid, dazu Akkordfolgen
 - Klang-Fenster pro Spur: eigenen Klang aufnehmen, Audio-Datei laden, Klang-Knete (Tonhöhe, Länge, Farbe), Spurnamen ändern
 - Mischpult mit Fadern, Pegelanzeige, Mute und Solo
